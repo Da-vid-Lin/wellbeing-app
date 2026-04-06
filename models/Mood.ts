@@ -16,17 +16,14 @@ export default class Mood {
         return this.mood; 
     }
 
-    static addMood(mood: string): Mood { 
-        // Need to finish
-        return undefined!; 
+    //adds new mood to preset
+    public addMood(mood: string){
+        var id = 0; // need a way to get next id
+        Mood.presets.push(new Mood(id, mood));
     }
+
 
     static getAllMoods(): Mood[] { 
         return this.presets; 
-    }
-
-    static getMood(mood: string): Mood { 
-        // Need to finish
-        return undefined!;
     }
 }
