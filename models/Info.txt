@@ -1,0 +1,13 @@
+Just to help me remember how the class diagram is
+
+
+> italics means it's an abstract class
+> underline means it's a static variable 
+> the "-" attributes are private
+> the "+" methods are publlic
+> for static variable in constructor use class name rather than "this."
+> singleton have private constructors
+> by default all methods are public but I think it looks neater when it's written
+> all shoauld be export default 
+
+
