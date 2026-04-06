@@ -1,6 +1,6 @@
-import HomeMoodButton from "../components/HomeMoodButton";
-import { Text, View, StyleSheet, ScrollView, Button } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import HomeMoodButton from "../../components/HomeMoodButton";
 
 export default function Index() {
   return (
