@@ -15,9 +15,9 @@ export default class MoodEntry extends LogEntry {
     public getMood(): Mood { 
         return this.mood; 
     }
-
-    public edit(mood: Mood): void {
-        // Need to finish
+    // replaces
+    public editMood(newMood: Mood){
+        this.mood = newMood;
     }
 }
 
