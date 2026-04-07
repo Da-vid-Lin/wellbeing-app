@@ -16,11 +16,13 @@ export default function HomeMoodButton(props: HMBprops){
     return(
         <View style={{
                 backgroundColor:props.bgcolor,
+                borderRadius:7,
                 padding: 10,
-                borderRadius:5,
+                width: 80,
+                height: 80,
                 marginHorizontal:5,
             }}>
-            <FontAwesome6 name={props.icon} size={50} color={props.color} onPress={iconPress}></FontAwesome6>
+            <FontAwesome6 name={props.icon} size={58} color={props.color} onPress={iconPress}></FontAwesome6>
         </View>
     );
 }

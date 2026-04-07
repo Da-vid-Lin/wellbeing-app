@@ -1,23 +1,15 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import HomeMoodButton from "../../components/HomeMoodButton";
+import MoodComponent from "../../components/moodlog/MoodComponent";
 
 export default function Index() {
   return (
     <SafeAreaView style={styles.container} edges={['right', 'bottom', 'left']}>
       
       <ScrollView style={styles.bodyContainer}>
-        <Text style={styles.bodyTitle}>Good Morning!</Text>
-        
-        <Text style={styles.bodySubtitle}>How are you feeling today?</Text>
-
-        <ScrollView horizontal persistentScrollbar style={styles.moodLogBtnContainer} contentContainerStyle={{alignContent:'center', padding:10}}>
-          <HomeMoodButton icon="smile" color="#281818bb" bgcolor="#fffc9c"/>
-          <HomeMoodButton icon="frown" color="#281818bb" bgcolor="#9ca8ff"/>
-          <HomeMoodButton icon="angry" color="#281818bb" bgcolor="#ff9f9c"/>
-          <HomeMoodButton icon="meh" color="#281818bb" bgcolor="#bbbed5"/>
-          <HomeMoodButton icon="tired" color="#281818bb" bgcolor="#9cf2ff"/>
-        </ScrollView>
+        <WelcomeMessage/>
+        <MoodComponent/>
 
       </ScrollView>
     </SafeAreaView>
@@ -30,33 +22,34 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     justifyContent: "flex-start",
     backgroundColor: '#f8fbff',
+    gap: 0,
     padding:0,
   },
 
   bodyContainer: {
     fontSize: 14,
-    padding:10,
     flex:1,
   },
 
-  moodLogBtnContainer: {
-    backgroundColor: '#e0e0e0',
-    borderRadius:10,
-    marginVertical:5,
-    flex:1,
-  },
-
-  bodyTitle: {
+  welcomeMessage: {
     color:'#1a1a55',
-    fontWeight:'bold',
     fontSize: 25,
-    marginBottom:5
+    marginLeft: 10,
+    marginTop: 40,
+    marginBottom: 0
   },
-
-  bodySubtitle: {
-    color:'#04040f',
-    fontWeight:'semibold',
-    fontSize: 20,
-     marginBottom: 2
-  }
 });
+
+function WelcomeMessage(){
+    var currentHour = new Date().getHours();
+    var timeMessage = "morning";
+    if (currentHour > 18){
+        timeMessage="evening";
+    }
+    else if (currentHour > 12){
+        timeMessage = "afternoon";
+    }
+    return(
+        <Text style={styles.welcomeMessage}>Good {timeMessage}, name!</Text>
+    )
+}
