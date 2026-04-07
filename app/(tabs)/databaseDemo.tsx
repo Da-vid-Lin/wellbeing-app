@@ -16,6 +16,7 @@ export default function DatabaseDemo() {
   const [moods, setMoods] = useState<MoodLogType[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [moodInput, setMoodInput] = useState<string>('');
 
   useEffect(() => {
     const initAndLoadData = async () => {
@@ -23,20 +24,6 @@ export default function DatabaseDemo() {
         // Initialize database
         const database = await initializeDatabase();
         setDb(database);
-
-        // Check if mood "Happy" exists, if not create it
-        const existingMoods = await getAllMoods(database);
-        let happyMoodId: number;
-
-        const happyMood = existingMoods.find((m: any) => m.name === 'Happy');
-        if (happyMood) {
-          happyMoodId = happyMood.id;
-        } else {
-          happyMoodId = await createMood(database, 'Happy');
-        }
-
-        // Add a new mood log entry
-        await createMoodLog(database, happyMoodId);
 
         // Get all mood logs
         const allMoodLogs = await getAllMoodLogs(database);
@@ -50,6 +37,31 @@ export default function DatabaseDemo() {
 
     initAndLoadData();
   }, []);
+
+  const handleAddMood = async () => {
+    if (!moodInput.trim() || !db) {
+      setError('Please enter a mood name');
+      return;
+    }
+
+    try {
+      // Get or create mood by name
+      const moodId = await getMoodByName(db, moodInput.trim());
+
+      // Add a new mood log entry
+      await createMoodLog(db, moodId);
+
+      // Refresh mood logs
+      const allMoodLogs = await getAllMoodLogs(db);
+      setMoods(allMoodLogs);
+
+      // Clear input
+      setMoodInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+  };
 
   if (loading) {
     return (
@@ -70,6 +82,22 @@ export default function DatabaseDemo() {
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Database Demo</Text>
+
+      {/* Input Section */}
+      <View style={styles.inputSection}>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter mood name (e.g., Happy, Sad, Anxious)"
+          value={moodInput}
+          onChangeText={setMoodInput}
+          placeholderTextColor="#999"
+        />
+        <TouchableOpacity style={styles.addButton} onPress={handleAddMood}>
+          <Text style={styles.addButtonText}>Add Mood</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Mood Logs Section */}
       <Text style={styles.subtitle}>All Mood Logs ({moods.length})</Text>
 
       {moods.length === 0 ? (
