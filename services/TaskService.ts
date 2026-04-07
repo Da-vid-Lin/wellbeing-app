@@ -2,6 +2,9 @@
 // TASK CRUD
 // ============================================================================
 
+import * as SQLite from 'expo-sqlite';
+type Database = SQLite.SQLiteDatabase;
+
 export async function createTask(
     db: Database,
     name: string,
