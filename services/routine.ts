@@ -2,6 +2,10 @@
 // ROUTINE CRUD
 // ============================================================================
 
+import * as SQLite from 'expo-sqlite';
+
+type Database = SQLite.SQLiteDatabase;
+
 export async function createRoutine(
     db: Database,
     name: string,

@@ -2,6 +2,10 @@
 // MOOD LOG CRUD
 // ============================================================================
 
+import * as SQLite from 'expo-sqlite';
+
+type Database = SQLite.SQLiteDatabase;
+
 export async function createMood(db: Database, name: string): Promise<number> {
     const result = await db.runAsync(
         'INSERT INTO mood (name, createdAt) VALUES (?, ?)',
