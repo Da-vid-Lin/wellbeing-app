@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { RoutineFormProvider } from '../context/RoutineFormContext';
-import { initializeDatabase } from '../services/createDatabase';
+import { initializeDatabase } from '../services/CreateDatabase';
 
 export default function RootLayout() {
   	return (
