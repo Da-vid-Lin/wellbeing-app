@@ -46,7 +46,7 @@ export default function DatabaseDemo() {
 
     try {
       // Get or create mood by name
-      const moodId = await getMoodByName(db, moodInput.trim());
+      const moodId = await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
 
       // Add a new mood log entry
       await createMoodLog(db, moodId);
