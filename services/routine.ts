@@ -2,6 +2,9 @@
 // ROUTINE CRUD
 // ============================================================================
 
+import * as SQLite from 'expo-sqlite';
+type Database = SQLite.SQLiteDatabase;
+
 export async function createRoutine(
     db: Database,
     name: string,
@@ -44,7 +47,7 @@ export async function updateRoutine(
             start,
             end,
             interval,
-            marked !== undefined ? (marked ? 1 : 0) : undefined,
+            marked !== undefined ? (marked ? 1 : 0) : 0,
             id,
         ]
     );
