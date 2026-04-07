@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, ActivityIndicator, TextInput, TouchableOpacity } from 'react-native';
 import { initializeDatabase } from '../../services/createDatabase';
-import { createMoodLog, getAllMoodLogs, getMoodByName } from '../../services/mood';
+import { getAllMoodLogs, getMoodIDByNameCreateOtherwise, createMoodLog } from '../../services/mood';
 import { initializeLevel, getLevel, setLevel, getXp, setXp, getLevelData } from '../../services/level';
 import * as SQLite from 'expo-sqlite';
 
@@ -62,7 +62,7 @@ export default function DatabaseDemo() {
 
     try {
       // Get or create mood by name
-      const moodId = await getMoodByName(db, moodInput.trim());
+      const moodId = await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
 
       // Add a new mood log entry
       await createMoodLog(db, moodId);
