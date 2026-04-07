@@ -1,8 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 
-type Database = SQLite.SQLiteDatabase;
-
-export async function initializeDatabase(): Promise<Database> {
+export async function initializeDatabase(): Promise<void> {
     const db = await SQLite.openDatabaseAsync('app.db');
 
     await db.execAsync(`CREATE TABLE IF NOT EXISTS mood (
@@ -76,6 +74,4 @@ export async function initializeDatabase(): Promise<Database> {
         marked INTEGER DEFAULT 0,
         createdAt INTEGER NOT NULL
     );`);
-
-    return db;
 }
