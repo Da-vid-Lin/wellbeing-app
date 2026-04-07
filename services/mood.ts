@@ -2,20 +2,37 @@
 // MOOD LOG CRUD
 // ============================================================================
 
-export async function createMoodLog(db: Database, mood: string): Promise<number> {
+export async function createMood(db: Database, name: string): Promise<number> {
     const result = await db.runAsync(
-        'INSERT INTO moodlog (mood, createdAt) VALUES (?, ?)',
-        [mood, Date.now()]
+        'INSERT INTO mood (name, createdAt) VALUES (?, ?)',
+        [name, Date.now()]
+    );
+    return result.lastInsertRowId;
+}
+
+export async function getAllMoods(db: Database) {
+    return db.getAllAsync('SELECT * FROM mood ORDER BY createdAt DESC');
+}
+
+export async function createMoodLog(db: Database, moodId: number): Promise<number> {
+    const result = await db.runAsync(
+        'INSERT INTO moodlog (moodId, createdAt) VALUES (?, ?)',
+        [moodId, Date.now()]
     );
     return result.lastInsertRowId;
 }
 
 export async function getMoodLog(db: Database, id: number) {
-    return db.getFirstAsync('SELECT * FROM moodlog WHERE id = ?', [id]);
+    return db.getFirstAsync(
+        'SELECT moodlog.*, mood.name FROM moodlog JOIN mood ON moodlog.moodId = mood.id WHERE moodlog.id = ?',
+        [id]
+    );
 }
 
 export async function getAllMoodLogs(db: Database) {
-    return db.getAllAsync('SELECT * FROM moodlog ORDER BY createdAt DESC');
+    return db.getAllAsync(
+        'SELECT moodlog.*, mood.name FROM moodlog JOIN mood ON moodlog.moodId = mood.id ORDER BY moodlog.createdAt DESC'
+    );
 }
 
 export async function getMoodLogsByDateRange(
@@ -24,7 +41,7 @@ export async function getMoodLogsByDateRange(
     endTime: number
 ) {
     return db.getAllAsync(
-        'SELECT * FROM moodlog WHERE createdAt BETWEEN ? AND ? ORDER BY createdAt DESC',
+        'SELECT moodlog.*, mood.name FROM moodlog JOIN mood ON moodlog.moodId = mood.id WHERE moodlog.createdAt BETWEEN ? AND ? ORDER BY moodlog.createdAt DESC',
         [startTime, endTime]
     );
 }
@@ -32,11 +49,11 @@ export async function getMoodLogsByDateRange(
 export async function updateMoodLog(
     db: Database,
     id: number,
-    mood: string
+    moodId: number
 ): Promise<number> {
     const result = await db.runAsync(
-        'UPDATE moodlog SET mood = ? WHERE id = ?',
-        [mood, id]
+        'UPDATE moodlog SET moodId = ? WHERE id = ?',
+        [moodId, id]
     );
     return result.changes;
 }
@@ -45,4 +62,3 @@ export async function deleteMoodLog(db: Database, id: number): Promise<number> {
     const result = await db.runAsync('DELETE FROM moodlog WHERE id = ?', [id]);
     return result.changes;
 }
-

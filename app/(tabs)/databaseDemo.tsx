@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
-import { initializeDatabase } from '../services/createDatabase';
-import { createMoodLog, getAllMoodLogs } from '../services/mood';
+import { initializeDatabase } from '../../services/createDatabase';
+import { createMoodLog, getAllMoodLogs, createMood, getAllMoods } from '../../services/mood';
 import * as SQLite from 'expo-sqlite';
 
 type MoodLogType = {
   id: number;
-  mood: string;
+  moodId: number;
+  name: string;
   createdAt: number;
 };
 
@@ -23,12 +24,23 @@ export default function DatabaseDemo() {
         const database = await initializeDatabase();
         setDb(database);
 
-        // Add a new mood
-        await createMoodLog(database, 'Happy');
+        // Check if mood "Happy" exists, if not create it
+        const existingMoods = await getAllMoods(database);
+        let happyMoodId: number;
 
-        // Get all moods
-        const allMoods = await getAllMoodLogs(database);
-        setMoods(allMoods);
+        const happyMood = existingMoods.find((m: any) => m.name === 'Happy');
+        if (happyMood) {
+          happyMoodId = happyMood.id;
+        } else {
+          happyMoodId = await createMood(database, 'Happy');
+        }
+
+        // Add a new mood log entry
+        await createMoodLog(database, happyMoodId);
+
+        // Get all mood logs
+        const allMoodLogs = await getAllMoodLogs(database);
+        setMoods(allMoodLogs);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unknown error occurred');
       } finally {
@@ -58,14 +70,14 @@ export default function DatabaseDemo() {
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Database Demo</Text>
-      <Text style={styles.subtitle}>All Moods ({moods.length})</Text>
+      <Text style={styles.subtitle}>All Mood Logs ({moods.length})</Text>
 
       {moods.length === 0 ? (
         <Text style={styles.emptyText}>No moods found</Text>
       ) : (
         moods.map((mood) => (
           <View key={mood.id} style={styles.moodCard}>
-            <Text style={styles.moodText}>{mood.mood}</Text>
+            <Text style={styles.moodText}>{mood.name}</Text>
             <Text style={styles.dateText}>
               {new Date(mood.createdAt).toLocaleString()}
             </Text>
@@ -122,4 +134,3 @@ const styles = StyleSheet.create({
     color: '#d32f2f',
   },
 });
-
