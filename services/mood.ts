@@ -26,6 +26,20 @@ export async function createMoodLog(db: Database, moodId: number): Promise<numbe
     return result.lastInsertRowId;
 }
 
+export async function getMoodByName(db: Database, name: String) {
+    return db.getFirstAsync('SELECT * FROM mood WHERE mood.name = ?', [name]);
+}
+
+export async function getMoodByNameCreateOtherwise(db: Database, name: string): Promise<number> {
+    const existingMood = await db.getFirstAsync('SELECT * FROM mood WHERE name = ?', [name]);
+
+    if (existingMood) {
+        return existingMood.id;
+    }
+
+    return await createMood(db, name);
+}
+
 export async function getMoodLog(db: Database, id: number) {
     return db.getFirstAsync(
         'SELECT moodlog.*, mood.name FROM moodlog JOIN mood ON moodlog.moodId = mood.id WHERE moodlog.id = ?',
