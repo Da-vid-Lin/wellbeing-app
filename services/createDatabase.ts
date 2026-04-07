@@ -11,7 +11,8 @@ export async function initializeDatabase(): Promise<void> {
 
     CREATE TABLE IF NOT EXISTS schedule (
         id INTEGER PRIMARY KEY NOT NULL,
-        label TEXT NOT NULL,
+        name TEXT NOT NULL,
+        marked INTEGER DEFAULT 0,
         createdAt INTEGER NOT NULL
     );
 
@@ -60,7 +61,7 @@ export async function initializeDatabase(): Promise<void> {
         start TEXT NOT NULL,
         end TEXT NOT NULL,
         interval TEXT NOT NULL,
-        scheduleId INTEGER NOT NULL,
+        scheduleId INTEGER,
         marked INTEGER DEFAULT 0,
         createdAt INTEGER NOT NULL,
         FOREIGN KEY (scheduleId) REFERENCES schedule(id) ON DELETE CASCADE
