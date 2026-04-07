@@ -11,12 +11,13 @@ export async function createRoutine(
     start: string,
     end: string,
     interval: string,
+    scheduleId: number,
     description?: string,
-    marked: boolean = false
+    marked: boolean = false,
 ): Promise<number> {
     const result = await db.runAsync(
-        'INSERT INTO routine (name, description, start, end, interval, marked, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [name, description || null, start, end, interval, marked ? 1 : 0, Date.now()]
+        'INSERT INTO routine (name, description, start, end, interval, scheduleId, marked, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [name, description || null, start, end, interval, scheduleId, marked ? 1 : 0, Date.now()]
     );
     return result.lastInsertRowId;
 }
@@ -37,19 +38,10 @@ export async function updateRoutine(
     end: string,
     interval: string,
     description?: string,
-    marked?: boolean
 ): Promise<number> {
     const result = await db.runAsync(
-        'UPDATE routine SET name = ?, description = ?, start = ?, end = ?, interval = ?, marked = ? WHERE id = ?',
-        [
-            name,
-            description || null,
-            start,
-            end,
-            interval,
-            marked !== undefined ? (marked ? 1 : 0) : 0,
-            id,
-        ]
+        'UPDATE routine SET name = ?, description = ?, start = ?, end = ?, interval = ? WHERE id = ?',
+        [name, description || null, start, end, interval, id]
     );
     return result.changes;
 }
