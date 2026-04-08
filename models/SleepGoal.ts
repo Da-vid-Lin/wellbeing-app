@@ -11,7 +11,11 @@ export default class SleepGoal {
 
     // Methods
     public edit(sleepTimeGoal: Date, wakeTimeGoal: Date): void {
-        // Need to finish
+        // Needs validation - annie
+        // eg wake time > sleeptime, 
+        // sleeptime != waketime
+        this.sleepTimeGoal = sleepTimeGoal;
+        this.wakeTimeGoal = wakeTimeGoal;
     }
 
     public getSleepTimeGoal(): Date { 

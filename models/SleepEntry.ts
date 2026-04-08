@@ -11,14 +11,20 @@ export default class SleepEntry extends LogEntry {
     public constructor(id: number, date: Date, sleepTime: Date, wakeTime: Date, comment: string) {
         super(id);
         this.date = date;
+        // needs input validation
         this.sleepTime = sleepTime;
         this.wakeTime = wakeTime;
-        this.comment = comment;
+        this.comment = comment; // should be allowed to be empty 
     }
 
     // Methods
     public edit(date: Date, sleepTime: Date, wakeTime: Date, comment: string): void {
-        // Need to finish
+        // Will need input validation - annie
+        // sleep time != wake time, waketime > sleeptime
+        this.date = date;
+        this.sleepTime = sleepTime;
+        this.wakeTime = wakeTime;
+        this.comment = comment;
     }
 
     public delete(): void {
