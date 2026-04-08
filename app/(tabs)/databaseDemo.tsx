@@ -1,9 +1,8 @@
+import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, ActivityIndicator, TextInput, TouchableOpacity } from 'react-native';
-import { initializeDatabase } from '../../services/createDatabase';
-import { getAllMoodLogs, getMoodIDByNameCreateOtherwise, createMoodLog } from '../../services/mood';
-import { initializeLevel, getLevel, setLevel, getXp, setXp, getLevelData } from '../../services/level';
-import * as SQLite from 'expo-sqlite';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { getLevelData, initializeLevel, setLevel, setXp } from '../../services/LevelService';
+import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise } from '../../services/MoodService';
 
 type MoodLogType = {
   id: number;
@@ -20,7 +19,7 @@ type LevelDataType = {
 };
 
 export default function DatabaseDemo() {
-  const [db, setDb] = useState<SQLite.SQLiteDatabase | null>(null);
+  const db = useSQLiteContext();
   const [moods, setMoods] = useState<MoodLogType[]>([]);
   const [levelData, setLevelData] = useState<LevelDataType | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,19 +29,17 @@ export default function DatabaseDemo() {
   useEffect(() => {
     const initAndLoadData = async () => {
       try {
-        // Initialize database
-        const database = await initializeDatabase();
-        setDb(database);
+
 
         // Initialize level singleton
-        await initializeLevel(database);
+        await initializeLevel(db);
 
         // Get all mood logs
-        const allMoodLogs = await getAllMoodLogs(database);
+        const allMoodLogs = await getAllMoodLogs(db) as MoodLogType[];
         setMoods(allMoodLogs);
 
         // Get level data
-        const level = await getLevelData(database);
+        const level = await getLevelData(db) as LevelDataType;
         setLevelData(level);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unknown error occurred');
@@ -52,7 +49,7 @@ export default function DatabaseDemo() {
     };
 
     initAndLoadData();
-  }, []);
+  }, [db]);
 
   const handleAddMood = async () => {
     if (!moodInput.trim() || !db) {
@@ -68,7 +65,7 @@ export default function DatabaseDemo() {
       await createMoodLog(db, moodId);
 
       // Refresh mood logs
-      const allMoodLogs = await getAllMoodLogs(db);
+      const allMoodLogs = await getAllMoodLogs(db) as MoodLogType[];;
       setMoods(allMoodLogs);
 
       // Clear input
@@ -87,7 +84,7 @@ export default function DatabaseDemo() {
       await setLevel(db, newLevel);
 
       // Refresh level data
-      const updatedLevel = await getLevelData(db);
+      const updatedLevel = await getLevelData(db) as LevelDataType;
       setLevelData(updatedLevel);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to increase level');
@@ -102,7 +99,7 @@ export default function DatabaseDemo() {
       await setXp(db, newXp);
 
       // Refresh level data
-      const updatedLevel = await getLevelData(db);
+      const updatedLevel = await getLevelData(db) as LevelDataType;
       setLevelData(updatedLevel);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to increase XP');
