@@ -60,7 +60,7 @@ export default function DatabaseDemo() {
         }
 
         try {
-            const moodId = await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
+            const moodId = await getMoodIDByNameCreateOtherwise(db, moodInput.trim()).id;
             await createMoodLog(db, moodId);
             const allMoods = await getAllMoods(db) as MoodType[];
             setMoods(allMoods);
