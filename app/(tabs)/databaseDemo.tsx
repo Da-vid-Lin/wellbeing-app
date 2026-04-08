@@ -29,16 +29,9 @@ export default function DatabaseDemo() {
     useEffect(() => {
         const initAndLoadData = async () => {
             try {
-
-
-                // Initialize level singleton
                 await initializeLevel(db);
-
-                // Get all mood logs
                 const allMoodLogs = await getAllMoodLogs(db) as MoodLogType[];
                 setMoods(allMoodLogs);
-
-                // Get level data
                 const level = await getLevelData(db) as LevelDataType;
                 setLevelData(level);
             } catch (err) {
@@ -53,22 +46,15 @@ export default function DatabaseDemo() {
 
     const handleAddMood = async () => {
         if (!moodInput.trim() || !db) {
-            setError('Please enter a mood name');
+            Alert.alert('Please enter a mood name');
             return;
         }
 
         try {
-            // Get or create mood by name
             const moodId = await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
-
-            // Add a new mood log entry
             await createMoodLog(db, moodId);
-
-            // Refresh mood logs
-            const allMoodLogs = await getAllMoodLogs(db) as MoodLogType[];;
+            const allMoodLogs = await getAllMoodLogs(db) as MoodLogType[];
             setMoods(allMoodLogs);
-
-            // Clear input
             setMoodInput('');
             setError(null);
         } catch (err) {
@@ -78,12 +64,8 @@ export default function DatabaseDemo() {
 
     const handleIncreaseLevel = async () => {
         if (!db || !levelData) return;
-
         try {
-            const newLevel = levelData.level + 1;
-            await setLevel(db, newLevel);
-
-            // Refresh level data
+            await setLevel(db, levelData.level + 1);
             const updatedLevel = await getLevelData(db) as LevelDataType;
             setLevelData(updatedLevel);
         } catch (err) {
@@ -93,12 +75,8 @@ export default function DatabaseDemo() {
 
     const handleIncreaseXp = async () => {
         if (!db || !levelData) return;
-
         try {
-            const newXp = levelData.xp + 10;
-            await setXp(db, newXp);
-
-            // Refresh level data
+            await setXp(db, levelData.xp + 10);
             const updatedLevel = await getLevelData(db) as LevelDataType;
             setLevelData(updatedLevel);
         } catch (err) {
@@ -111,34 +89,32 @@ export default function DatabaseDemo() {
             <Text style={styles.title}>Database Demo</Text>
 
             {loading && (
-                <View style={styles.container}>
-                    <ActivityIndicator size="large" color="#0000ff" />
+                <View style={styles.centerContainer}>
+                    <ActivityIndicator size="large" />
                 </View>
             )}
 
             {error && (
-                <View style={styles.container}>
-                    <Text style={styles.errorText}>Error: {error}</Text>
-                </View>
+                <Text style={styles.errorText}>Error: {error}</Text>
             )}
 
             {/* Level Section */}
-            <View style={styles.levelSection}>
+            <View style={styles.section}>
                 <Text style={styles.subtitle}>Player Progress</Text>
-                <View style={styles.levelCard}>
-                    <View style={styles.levelRow}>
-                        <Text style={styles.levelLabel}>Level:</Text>
-                        <Text style={styles.levelValue}>{levelData?.level || 1}</Text>
+                <View style={[styles.card, styles.cardBorder]}>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>Level:</Text>
+                        <Text style={styles.value}>{levelData?.level || 1}</Text>
                     </View>
-                    <View style={styles.levelRow}>
-                        <Text style={styles.levelLabel}>XP:</Text>
-                        <Text style={styles.levelValue}>{levelData?.xp || 0}</Text>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>XP:</Text>
+                        <Text style={styles.value}>{levelData?.xp || 0}</Text>
                     </View>
-                    <View style={styles.buttonRow}>
-                        <TouchableOpacity style={styles.levelButton} onPress={handleIncreaseLevel}>
+                    <View style={styles.buttonGroup}>
+                        <TouchableOpacity style={[styles.button, styles.buttonPrimary]} onPress={handleIncreaseLevel}>
                             <Text style={styles.buttonText}>+1 Level</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.xpButton} onPress={handleIncreaseXp}>
+                        <TouchableOpacity style={[styles.button, styles.buttonSecondary]} onPress={handleIncreaseXp}>
                             <Text style={styles.buttonText}>+10 XP</Text>
                         </TouchableOpacity>
                     </View>
@@ -146,7 +122,7 @@ export default function DatabaseDemo() {
             </View>
 
             {/* Input Section */}
-            <View style={styles.inputSection}>
+            <View style={styles.section}>
                 <TextInput
                     style={styles.input}
                     placeholder="Enter mood name (e.g., Happy, Sad, Anxious)"
@@ -154,8 +130,8 @@ export default function DatabaseDemo() {
                     onChangeText={setMoodInput}
                     placeholderTextColor="#999"
                 />
-                <TouchableOpacity style={styles.addButton} onPress={handleAddMood}>
-                    <Text style={styles.addButtonText}>Add Mood</Text>
+                <TouchableOpacity style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]} onPress={handleAddMood}>
+                    <Text style={styles.buttonText}>Add Mood</Text>
                 </TouchableOpacity>
             </View>
 
@@ -166,9 +142,9 @@ export default function DatabaseDemo() {
                 <Text style={styles.emptyText}>No moods found</Text>
             ) : (
                 moods.map((mood) => (
-                    <View key={mood.id} style={styles.moodCard}>
-                        <Text style={styles.moodText}>{mood.name}</Text>
-                        <Text style={styles.dateText}>
+                    <View key={mood.id} style={styles.card}>
+                        <Text style={styles.label}>{mood.name}</Text>
+                        <Text style={styles.secondaryText}>
                             {new Date(mood.createdAt).toLocaleString()}
                         </Text>
                     </View>
@@ -184,71 +160,82 @@ const styles = StyleSheet.create({
         padding: 16,
         backgroundColor: '#f5f5f5',
     },
+    centerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    section: {
+        marginBottom: 16,
+    },
     title: {
         fontSize: 24,
         fontWeight: 'bold',
         marginBottom: 16,
-        color: '#333',
     },
     subtitle: {
         fontSize: 18,
         fontWeight: '600',
         marginBottom: 12,
-        color: '#555',
     },
-    levelSection: {
-        marginBottom: 24,
+    label: {
+        fontSize: 16,
+        fontWeight: '600',
     },
-    levelCard: {
+    value: {
+        fontSize: 24,
+        fontWeight: 'bold',
+    },
+    secondaryText: {
+        fontSize: 12,
+        marginTop: 4,
+        opacity: 0.6,
+    },
+    emptyText: {
+        fontSize: 14,
+        fontStyle: 'italic',
+        opacity: 0.6,
+    },
+    errorText: {
+        fontSize: 14,
+        marginBottom: 12,
+        fontWeight: '600',
+    },
+    card: {
         backgroundColor: '#fff',
         padding: 16,
         borderRadius: 8,
+        marginBottom: 8,
         borderLeftWidth: 4,
-        borderLeftColor: '#FFD700',
+        borderLeftColor: '#000',
     },
-    levelRow: {
+    row: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: 12,
     },
-    levelLabel: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: '#333',
-    },
-    levelValue: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: '#FFD700',
-    },
-    buttonRow: {
+    buttonGroup: {
         flexDirection: 'row',
         gap: 12,
         marginTop: 12,
     },
-    levelButton: {
+    button: {
         flex: 1,
-        backgroundColor: '#4CAF50',
         padding: 12,
         borderRadius: 6,
         alignItems: 'center',
     },
-    xpButton: {
-        flex: 1,
-        backgroundColor: '#2196F3',
-        padding: 12,
-        borderRadius: 6,
-        alignItems: 'center',
+    buttonPrimary: {
+        backgroundColor: '#000',
+    },
+    buttonSecondary: {
+        backgroundColor: '#333',
     },
     buttonText: {
         color: '#fff',
         fontWeight: '600',
         fontSize: 14,
-    },
-    inputSection: {
-        marginBottom: 16,
-        gap: 8,
     },
     input: {
         backgroundColor: '#fff',
@@ -258,43 +245,5 @@ const styles = StyleSheet.create({
         fontSize: 14,
         borderWidth: 1,
         borderColor: '#ddd',
-    },
-    addButton: {
-        backgroundColor: '#007AFF',
-        padding: 12,
-        borderRadius: 6,
-        alignItems: 'center',
-    },
-    addButtonText: {
-        color: '#fff',
-        fontWeight: '600',
-        fontSize: 14,
-    },
-    moodCard: {
-        backgroundColor: '#fff',
-        padding: 12,
-        marginBottom: 8,
-        borderRadius: 8,
-        borderLeftWidth: 4,
-        borderLeftColor: '#007AFF',
-    },
-    moodText: {
-        fontSize: 16,
-        fontWeight: '500',
-        color: '#333',
-    },
-    dateText: {
-        fontSize: 12,
-        color: '#999',
-        marginTop: 4,
-    },
-    emptyText: {
-        fontSize: 14,
-        color: '#999',
-        fontStyle: 'italic',
-    },
-    errorText: {
-        fontSize: 14,
-        color: '#d32f2f',
     },
 });
