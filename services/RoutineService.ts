@@ -27,7 +27,12 @@ export async function getRoutine(db: Database, id: number) {
 }
 
 export async function getAllRoutines(db: Database) {
-    return db.getAllAsync('SELECT * FROM routine ORDER BY createdAt DESC');
+    return db.getAllAsync(`
+        SELECT routine.*, schedule.name AS scheduleName
+        FROM routine
+        LEFT JOIN schedule ON routine.scheduleId = schedule.id
+        ORDER BY routine.createdAt DESC
+    `);
 }
 
 export async function updateRoutine(
