@@ -1,8 +1,14 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { getLevelData, initializeLevel, setLevel, setXp } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise } from '../../services/MoodService';
+import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods } from '../../services/MoodService';
+
+type MoodType = {
+    id: number;
+    name: string;
+    createdAt: number;
+};
 
 type MoodLogType = {
     id: number;
@@ -20,7 +26,8 @@ type LevelDataType = {
 
 export default function DatabaseDemo() {
     const db = useSQLiteContext();
-    const [moods, setMoods] = useState<MoodLogType[]>([]);
+    const [moods, setMoods] = useState<MoodType[]>([]);
+    const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
     const [levelData, setLevelData] = useState<LevelDataType | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -30,8 +37,10 @@ export default function DatabaseDemo() {
         const initAndLoadData = async () => {
             try {
                 await initializeLevel(db);
+                const allMoods = await getAllMoods(db) as MoodType[];
+                setMoods(allMoods);
                 const allMoodLogs = await getAllMoodLogs(db) as MoodLogType[];
-                setMoods(allMoodLogs);
+                setMoodLogs(allMoodLogs);
                 const level = await getLevelData(db) as LevelDataType;
                 setLevelData(level);
             } catch (err) {
@@ -53,8 +62,10 @@ export default function DatabaseDemo() {
         try {
             const moodId = await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
             await createMoodLog(db, moodId);
+            const allMoods = await getAllMoods(db) as MoodType[];
+            setMoods(allMoods);
             const allMoodLogs = await getAllMoodLogs(db) as MoodLogType[];
-            setMoods(allMoodLogs);
+            setMoodLogs(allMoodLogs);
             setMoodInput('');
             setError(null);
         } catch (err) {
@@ -101,7 +112,7 @@ export default function DatabaseDemo() {
             {/* Level Section */}
             <View style={styles.section}>
                 <Text style={styles.subtitle}>Player Progress</Text>
-                <View style={[styles.card, styles.cardBorder]}>
+                <View style={styles.card}>
                     <View style={styles.row}>
                         <Text style={styles.label}>Level:</Text>
                         <Text style={styles.value}>{levelData?.level || 1}</Text>
@@ -135,21 +146,41 @@ export default function DatabaseDemo() {
                 </TouchableOpacity>
             </View>
 
-            {/* Mood Logs Section */}
-            <Text style={styles.subtitle}>All Mood Logs ({moods.length})</Text>
+            {/* Moods Section */}
+            <View style={styles.section}>
+                <Text style={styles.subtitle}>Mood Categories ({moods.length})</Text>
 
-            {moods.length === 0 ? (
-                <Text style={styles.emptyText}>No moods found</Text>
-            ) : (
-                moods.map((mood) => (
-                    <View key={mood.id} style={styles.card}>
-                        <Text style={styles.label}>{mood.name}</Text>
-                        <Text style={styles.secondaryText}>
-                            {new Date(mood.createdAt).toLocaleString()}
-                        </Text>
-                    </View>
-                ))
-            )}
+                {moods.length === 0 ? (
+                    <Text style={styles.emptyText}>No moods found</Text>
+                ) : (
+                    moods.map((mood) => (
+                        <View key={mood.id} style={styles.card}>
+                            <Text style={styles.label}>{mood.name}</Text>
+                            <Text style={styles.secondaryText}>
+                                Created: {new Date(mood.createdAt).toLocaleString()}
+                            </Text>
+                        </View>
+                    ))
+                )}
+            </View>
+
+            {/* Mood Logs Section */}
+            <View style={styles.section}>
+                <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
+
+                {moodLogs.length === 0 ? (
+                    <Text style={styles.emptyText}>No mood logs found</Text>
+                ) : (
+                    moodLogs.map((log) => (
+                        <View key={log.id} style={styles.card}>
+                            <Text style={styles.label}>{log.name}</Text>
+                            <Text style={styles.secondaryText}>
+                                Logged: {new Date(log.createdAt).toLocaleString()}
+                            </Text>
+                        </View>
+                    ))
+                )}
+            </View>
         </ScrollView>
     );
 }
