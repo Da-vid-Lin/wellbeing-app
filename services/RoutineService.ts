@@ -62,7 +62,6 @@ export async function updateRoutine(
     start: string,
     end: string,
     interval: string,
-    scheduleId: number,
     description?: string,
 ): Promise<number> {
     const result = await db.runAsync(
