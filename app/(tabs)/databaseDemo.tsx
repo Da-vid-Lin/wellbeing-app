@@ -90,7 +90,7 @@ export default function DatabaseDemo() {
         db,
         moodInput.trim()
       );
-      await createMoodLog(db, moodResult.id);
+      await createMoodLog(db, moodResult);
       await loadAllData();
       setMoodInput('');
       setError(null);
