@@ -1,18 +1,16 @@
-import { Stack } from "expo-router";
+import { Stack } from 'expo-router';
+import { SQLiteProvider } from 'expo-sqlite';
+import { RoutineFormProvider } from '../context/RoutineFormContext';
+import { initializeDatabase } from '../services/CreateDatabase';
 
 export default function RootLayout() {
-  return (
-  <Stack>
-      <Stack.Screen name="index" 
-      options={{title:'Home',
-                headerStyle:{
-                  backgroundColor:'#69BCFF'
-                },
-                headerTitleStyle:{
-                  fontWeight:'bold',
-                  fontSize:30
-                }
-              }}/>
-  </Stack>
-  );
+  	return (
+		<SQLiteProvider databaseName="app.db" onInit={initializeDatabase}>
+			<RoutineFormProvider>
+				<Stack>
+					<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+				</Stack>
+			</RoutineFormProvider>
+		</SQLiteProvider>
+  	);
 }

@@ -1,14 +1,17 @@
 // Class that stores and manages all MoodEntry 
 
 import Mood from "./Mood";
+import Log from "./Log";
 import MoodEntry from "./MoodEntry";
 
-export default class MoodLog {
+export default class MoodLog{ //should inherit from Log
     private static instance: MoodLog;
     private static moods: MoodEntry[];
+    private static nextId: number;
 
     private constructor() {
         MoodLog.moods = [];
+        MoodLog.nextId = 0;
     }
 
     // Methods
@@ -21,19 +24,38 @@ export default class MoodLog {
     }
 
     public selectEntry(id: number): MoodEntry { 
-        // Need to finish
-        return undefined!; 
+        for (var i=0; i<MoodLog.moods.length; i++){
+            var entry = MoodLog.moods[i]
+            if (entry.getId() == id){
+                return entry;
+            }
+        }
+        return undefined!; //needs something else to return
     }
 
     public deleteEntry(id: number): void {
-        // Need to finish
+        var index = -1;
+        for (var i=0; i<MoodLog.moods.length; i++){
+            var entry = MoodLog.moods[i]
+            if (entry.getId() == id){
+                index = i;
+            }
+        }
+        if (index == -1){
+            alert("Mood entry not found");
+        }
+        else{
+            MoodLog.moods.splice(index, 1);
+        }
     }
 
-    public createEntry(mood: string): MoodEntry { 
-        // Need to finish
-        return undefined!; 
-    }
+    // will work on this - Aqeela
+    // public createEntry(mood: string): MoodEntry { 
+    //     MoodEntry entry = new MoodEntry(Mood.nextId, mood)
+    //     return undefined!; 
+    // }
 
+    // returns list of Moods
     public getMoods(): Mood[] { 
         // Need to finish
         return undefined!; 
