@@ -38,7 +38,7 @@ export default class SleepLog {
             }
         }
         if (index == -1){
-            alert("sleep entry not found")
+            alert("sleep entry not found");
         }
         else{
             SleepLog.sleeps.splice(index, 1);
@@ -46,17 +46,19 @@ export default class SleepLog {
     }
 
     public createEntry(sleepTime: Date, wakeTime: Date, comment: string): SleepEntry { 
-        // Need to finish - requires input validation
+        if (sleepTime >= wakeTime){
+            alert("sleep time cannot be later than or equal to wake time");
+        }
+        else{
+            // get current date using new Date() - this includes timezones 
+            var entry = new SleepEntry(SleepLog.nextId, new Date(), sleepTime, wakeTime, comment);
 
-        // get current date using new Date() - this includes timezones 
-        var entry = new SleepEntry(SleepLog.nextId, new Date(), sleepTime, wakeTime, comment);
+            // increment next id
+            SleepLog.nextId += 1;
 
-        // increment next id
-        SleepLog.nextId += 1;
-
-        // add to array
-        SleepLog.sleeps.push(entry);
-
+            // add to array
+            SleepLog.sleeps.push(entry);
+        }
         return undefined!; 
     }
 

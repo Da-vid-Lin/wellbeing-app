@@ -1,6 +1,7 @@
 // Class that creates a logged sleep entry
 
 import LogEntry from "./LogEntry";
+import SleepGoal from "./SleepGoal";
 
 export default class SleepEntry extends LogEntry {
     private date: Date;
@@ -46,9 +47,17 @@ export default class SleepEntry extends LogEntry {
     public getComment(): string { 
         return this.comment;
     }
-
+    /*
     public isGoalMet(): boolean { 
-        // Need to finish
-        return undefined!; 
+        // Need to finish - i think sleepgoal should be singleton w static methods (annie)
+        // note: maybe ideal to set threshold that sleep/wake times are acceptable? eg. 15 mins before/after goal times
+        
+        if (this.sleepTime <= SleepGoal.getSleepTimeGoal() && this.wakeTime >= SleepGoal.getWakeTimeGoal){
+            return true
+        }
+        else{
+            return false
+        }
     }
+    */
 }
