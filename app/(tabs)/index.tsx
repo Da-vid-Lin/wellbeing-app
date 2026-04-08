@@ -1,6 +1,5 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import HomeMoodButton from "../../components/HomeMoodButton";
 import MoodComponent from "../../components/moodlog/MoodComponent";
 
 export default function Index() {
@@ -32,10 +31,10 @@ const styles = StyleSheet.create({
   },
 
   welcomeMessage: {
-    color:'#1a1a55',
+    color:'#000000',
     fontSize: 25,
     marginLeft: 10,
-    marginTop: 40,
+    marginTop: 35,
     marginBottom: 0
   },
 });
