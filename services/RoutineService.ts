@@ -3,7 +3,6 @@
 // ============================================================================
 
 import * as SQLite from 'expo-sqlite';
-
 type Database = SQLite.SQLiteDatabase;
 
 export async function createRoutine(
@@ -14,7 +13,7 @@ export async function createRoutine(
     interval: string,
     scheduleId: number,
     description?: string,
-    marked: boolean = false
+    marked: boolean = false,
 ): Promise<number> {
     const result = await db.runAsync(
         'INSERT INTO routine (name, description, start, end, interval, scheduleId, marked, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -28,7 +27,12 @@ export async function getRoutine(db: Database, id: number) {
 }
 
 export async function getAllRoutines(db: Database) {
-    return db.getAllAsync('SELECT * FROM routine ORDER BY createdAt DESC');
+    return db.getAllAsync(`
+        SELECT routine.*, schedule.name AS scheduleName
+        FROM routine
+        LEFT JOIN schedule ON routine.scheduleId = schedule.id
+        ORDER BY routine.createdAt DESC
+    `);
 }
 
 export async function getRoutinesBySchedule(db: Database, scheduleId: number) {
@@ -60,20 +64,10 @@ export async function updateRoutine(
     interval: string,
     scheduleId: number,
     description?: string,
-    marked?: boolean
 ): Promise<number> {
     const result = await db.runAsync(
-        'UPDATE routine SET name = ?, description = ?, start = ?, end = ?, interval = ?, scheduleId = ?, marked = ? WHERE id = ?',
-        [
-            name,
-            description || null,
-            start,
-            end,
-            interval,
-            scheduleId,
-            marked !== undefined ? (marked ? 1 : 0) : undefined,
-            id,
-        ]
+        'UPDATE routine SET name = ?, description = ?, start = ?, end = ?, interval = ? WHERE id = ?',
+        [name, description || null, start, end, interval, id]
     );
     return result.changes;
 }

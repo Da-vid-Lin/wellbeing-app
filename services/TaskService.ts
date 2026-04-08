@@ -3,7 +3,6 @@
 // ============================================================================
 
 import * as SQLite from 'expo-sqlite';
-
 type Database = SQLite.SQLiteDatabase;
 
 export async function createTask(
@@ -49,7 +48,7 @@ export async function updateTask(
             name,
             description || null,
             completionDate || null,
-            marked !== undefined ? (marked ? 1 : 0) : undefined,
+            marked !== undefined ? (marked ? 1 : 0) : 0,
             id,
         ]
     );

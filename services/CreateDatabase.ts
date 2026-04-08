@@ -1,8 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 
-type Database = SQLite.SQLiteDatabase;
-
-export async function initializeDatabase(): Promise<Database> {
+export async function initializeDatabase(): Promise<void> {
     const db = await SQLite.openDatabaseAsync('app.db');
 
     await db.execAsync(`CREATE TABLE IF NOT EXISTS mood (
@@ -13,7 +11,8 @@ export async function initializeDatabase(): Promise<Database> {
 
     CREATE TABLE IF NOT EXISTS schedule (
         id INTEGER PRIMARY KEY NOT NULL,
-        label TEXT NOT NULL,
+        name TEXT NOT NULL,
+        marked INTEGER DEFAULT 0,
         createdAt INTEGER NOT NULL
     );
 
@@ -62,7 +61,7 @@ export async function initializeDatabase(): Promise<Database> {
         start TEXT NOT NULL,
         end TEXT NOT NULL,
         interval TEXT NOT NULL,
-        scheduleId INTEGER NOT NULL,
+        scheduleId INTEGER,
         marked INTEGER DEFAULT 0,
         createdAt INTEGER NOT NULL,
         FOREIGN KEY (scheduleId) REFERENCES schedule(id) ON DELETE CASCADE
@@ -76,6 +75,4 @@ export async function initializeDatabase(): Promise<Database> {
         marked INTEGER DEFAULT 0,
         createdAt INTEGER NOT NULL
     );`);
-
-    return db;
 }

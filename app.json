@@ -7,7 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "stuzen",
     "userInterfaceStyle": "automatic",
-    //"newArchEnabled": true, //Property newArchEnabled is not allowed
     "ios": {
       "supportsTablet": true
     },
@@ -18,7 +17,6 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      //"edgeToEdgeEnabled": true, //Property edgeToEdgeEnabled is not allowed
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -39,7 +37,8 @@
           }
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,
