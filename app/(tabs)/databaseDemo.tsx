@@ -2,7 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
 import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, } from '../../services/MoodService';
+import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, deleteAllMoods, deleteAllMoodLogs } from '../../services/MoodService';
 import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../../services/TaskService';
 
 type MoodType = {
@@ -98,6 +98,17 @@ export default function DatabaseDemo() {
       setError(err instanceof Error ? err.message : 'Failed to add mood');
     }
   };
+
+  const handleDeleteMoods = async () => {
+    try {
+      await deleteAllMoods(db);
+      await loadAllData();
+      setMoodInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+  }
 
   const handleIncreaseLevel = async () => {
     if (!levelData) return;
@@ -259,6 +270,11 @@ export default function DatabaseDemo() {
 
       <View style={styles.section}>
         <Text style={styles.subtitle}>Mood Categories ({moods.length})</Text>
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
+          onPress={handleDeleteMoods}>
+          <Text style={styles.buttonText}>Delete Moods</Text>
+        </TouchableOpacity>
         {moods.length === 0 ? (
           <Text style={styles.emptyText}>No moods found</Text>
         ) : (

@@ -80,3 +80,11 @@ export async function deleteMoodLog(db: Database, id: number): Promise<number> {
     const result = await db.runAsync('DELETE FROM moodlog WHERE id = ?', [id]);
     return result.changes;
 }
+
+export async function deleteAllMoods(db: Database) {
+    await db.runAsync('DELETE FROM mood');
+}
+
+export async function deleteAllMoodLogs(db: Database) {
+    await db.runAsync('DELETE FROM moodlog');
+}
