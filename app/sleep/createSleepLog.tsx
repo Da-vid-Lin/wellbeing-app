@@ -1,5 +1,5 @@
 import {ScrollView, Text, StyleSheet, Pressable, View, TextInput, Alert} from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, Stack } from 'expo-router';
 import { useState } from 'react';
 import { useSQLiteContext } from 'expo-sqlite';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
@@ -90,8 +90,9 @@ export default function CreateSleepLogScreen(){
             }
 
     return(
-        <ScrollView>
-            <Text style={styles.title}>Create Sleep Log</Text>
+        <>
+        <Stack.Screen options={{title:"Create Sleep Log"}}/>
+        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             {/* Start Time Section */}
             <Text style={styles.label}>Start</Text>
             <Pressable
@@ -117,6 +118,7 @@ export default function CreateSleepLogScreen(){
                     <Text style={styles.createBtnText}>Create Sleep Log</Text>
                 </Pressable>
         </ScrollView>
+        </>
     );
 }
 
