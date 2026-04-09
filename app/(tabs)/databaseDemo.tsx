@@ -92,11 +92,7 @@ export default function DatabaseDemo() {
     }
 
     try {
-      const moodResult = await getMoodIDByNameCreateOtherwise(
-        db,
-        moodInput.trim()
-      );
-      await createMoodLog(db, moodResult.id);
+      await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
       await loadAllData();
       setMoodInput('');
       setError(null);
@@ -346,8 +342,8 @@ export default function DatabaseDemo() {
       <View style={styles.section}>
         <TextInput
           style={styles.input}
-          placeholder="Enter existing mood"
-          value={moodLogInput}
+          placeholder="Enter existing"
+          value={moodInput}
           onChangeText={setMoodLogInput}
           placeholderTextColor="#999"
         />
