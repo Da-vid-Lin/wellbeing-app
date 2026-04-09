@@ -69,7 +69,22 @@ export default function CreateSleepLogScreen(){
                     Alert.alert('Validation', 'Please select an end time.');
                     return;
                 }
+
+                if (start >= end){
+                    Alert.alert('Validation', 'Sleep time must not be later than wake time.');
+                    return;
+                }
             
+                if (start >= Date.now()){
+                    Alert.alert('Validation', 'Sleep time cannot be in the future.');
+                    return;
+                }
+
+                if (end >= Date.now()){
+                    Alert.alert('Validation', 'Wake time cannot be in the future.');
+                    return;
+                }
+
                 await createSleepLog(db, start, end)
                 router.replace('/(tabs)/sleep');
             }
