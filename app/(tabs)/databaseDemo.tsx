@@ -2,7 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
 import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, } from '../../services/MoodService';
+import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, deleteAllMoods, deleteAllMoodLogs } from '../../services/MoodService';
 import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../../services/TaskService';
 
 type MoodType = {
@@ -79,6 +79,11 @@ export default function DatabaseDemo() {
     initAndLoadData();
   }, [db]);
 
+  // ============================================================
+  // Mood
+  // ============================================================
+
+  // Run on add mood button, validates input and calls database
   const handleAddMood = async () => {
     if (!moodInput.trim()) {
       Alert.alert('Please enter a mood name');
@@ -90,7 +95,7 @@ export default function DatabaseDemo() {
         db,
         moodInput.trim()
       );
-      await createMoodLog(db, moodResult);
+      await createMoodLog(db, moodResult.id);
       await loadAllData();
       setMoodInput('');
       setError(null);
@@ -98,6 +103,34 @@ export default function DatabaseDemo() {
       setError(err instanceof Error ? err.message : 'Failed to add mood');
     }
   };
+
+  // Run on delete moods button, calls delete all moods
+  const handleDeleteMoods = async () => {
+    try {
+      await deleteAllMoods(db);
+      await loadAllData();
+      setMoodInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+  }
+
+  // Run on delete mood logs button, calls delete all mood logs
+  const handleDeleteMoodLogs = async () => {
+    try {
+      await deleteAllMoodLogs(db);
+      await loadAllData();
+      setMoodInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+  }
+
+  // ============================================================
+  // Level and XP
+  // ============================================================
 
   const handleIncreaseLevel = async () => {
     if (!levelData) return;
@@ -146,6 +179,10 @@ export default function DatabaseDemo() {
       setError(err instanceof Error ? err.message : 'Failed to add task');
     }
   };
+
+  // ============================================================
+  // Tasks
+  // ============================================================
 
   const handleToggleTaskMarked = async (task: TaskType) => {
     try {
@@ -216,6 +253,7 @@ export default function DatabaseDemo() {
 
       {error && <Text style={styles.errorText}>Error: {error}</Text>}
 
+      { /* Level and XP */ }
       <View style={styles.section}>
         <Text style={styles.subtitle}>Player Progress</Text>
         <View style={styles.card}>
@@ -242,6 +280,7 @@ export default function DatabaseDemo() {
         </View>
       </View>
 
+      { /* Mood */ }
       <View style={styles.section}>
         <TextInput
           style={styles.input}
@@ -257,8 +296,14 @@ export default function DatabaseDemo() {
         </TouchableOpacity>
       </View>
 
+      { /* Listing moods */ }
       <View style={styles.section}>
         <Text style={styles.subtitle}>Mood Categories ({moods.length})</Text>
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
+          onPress={handleDeleteMoods}>
+          <Text style={styles.buttonText}>Delete Moods</Text>
+        </TouchableOpacity>
         {moods.length === 0 ? (
           <Text style={styles.emptyText}>No moods found</Text>
         ) : (
@@ -273,8 +318,14 @@ export default function DatabaseDemo() {
         )}
       </View>
 
+      { /* List mood logs */ }
       <View style={styles.section}>
         <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
+          onPress={handleDeleteMoodLogs}>
+          <Text style={styles.buttonText}>Delete Mood Logs</Text>
+        </TouchableOpacity>
         {moodLogs.length === 0 ? (
           <Text style={styles.emptyText}>No mood logs found</Text>
         ) : (
@@ -289,6 +340,7 @@ export default function DatabaseDemo() {
         )}
       </View>
 
+      { /* Tasks */ }
       <View style={styles.section}>
         <Text style={styles.subtitle}>Tasks ({tasks.length})</Text>
 
