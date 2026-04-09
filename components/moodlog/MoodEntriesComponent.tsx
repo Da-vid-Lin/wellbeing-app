@@ -1,42 +1,45 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import PreviousEntryComponent from "./PreviousEntryComponent";
+import AddButton from "../TaskButton";
 
 export default function MoodEntriesComponent(){
+    const makeEntry = () => {
+        Alert.alert("clicked");
+    }
     return(
         <SafeAreaView>    
             <Text style={moodStyle.entriesHeading}>Mood Entries</Text>
             <View style={moodStyle.moodContainer}>
-                <View style={moodStyle.AddContainer}>
-                    <Text style={moodStyle.addEntryText}>Log a new entry</Text>
-                    {/* <img src={require("./AddButton.png")} style={moodStyle.imgStyle}/> */}
-                </View>
-                <PreviousEntries/>
+                <PreviousEntryComponent/>
+                <View style={moodStyle.button}><AddButton label="Add a new entry" route="../../app/moods/createMood.tsx"/></View>
             </View>
-
-
-
         </SafeAreaView>
     )
 }
 
-function PreviousEntries(){
-    return(
-        <ScrollView persistentScrollbar style={moodStyle.entryContainer} contentContainerStyle={moodStyle.contentStyle}>
-            <PreviousEntryComponent/>
-        </ScrollView>
-    )
-}
+// function PreviousEntries(){
+//     return(
+//         <ScrollView persistentScrollbar style={moodStyle.entryContainer} contentContainerStyle={moodStyle.contentStyle}>
+            
+//         </ScrollView>
+//     )
+// }
 
 const moodStyle = StyleSheet.create({
     entriesHeading: {
         color:'#000000',
         fontWeight:'semibold',
         fontSize: 30,
-        paddingTop: 40,
+        paddingTop: 20,
         paddingBottom: 25,
         paddingLeft: 15,
         backgroundColor: '#ffffff'
+  },
+  button: {
+    width: 350,
+    paddingLeft: 60,
+    marginBottom: 10
   },
     // grey background
     moodContainer: {
@@ -45,13 +48,10 @@ const moodStyle = StyleSheet.create({
         columnGap: 0,
         rowGap: 0,
         width: 410,
-        minHeight: 600
+        minHeight: 650
     },
 
-    entryContainer: {
-        width: 410,
-        height: 300
-    },
+
 
     AddContainer: {
         flex: 1,
@@ -67,8 +67,13 @@ const moodStyle = StyleSheet.create({
 
     addEntryText: {
         fontSize: 25,
-        paddingTop: 30,
-        paddingLeft: 30,
+        paddingTop: 15,
+        paddingLeft: 80,
+        marginLeft: 25,
+        marginTop: 20,
+        backgroundColor:'#69BCFF',
+        color:'#ffffff',
+        width: 350,
     },
 
     contentStyle: {
