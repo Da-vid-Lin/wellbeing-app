@@ -1,5 +1,5 @@
 import { useFocusEffect } from '@react-navigation/native';
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -110,6 +110,8 @@ export default function SelectScheduleScreen() {
     }
 
     return (
+        <>
+        <Stack.Screen options={{ title: 'Select Schedule' }} />
         <View  style={styles.container}>
             <Text style={styles.title}>Schedule</Text>
 
@@ -141,6 +143,7 @@ export default function SelectScheduleScreen() {
                 <Text style={styles.createBtnText}>Create Schedule</Text>
             </Pressable>
         </View>
+        </>
     );
 }
 
