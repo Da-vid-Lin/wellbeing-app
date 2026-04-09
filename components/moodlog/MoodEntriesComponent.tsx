@@ -1,13 +1,20 @@
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import AddEntryComponent from "./AddEntryComponent";
+import PreviousEntryComponent from "./PreviousEntryComponent";
 
 export default function MoodEntriesComponent(){
     return(
         <SafeAreaView>    
             <Text style={moodStyle.entriesHeading}>Mood Entries</Text>
-            <PreviousEntries/>
-    
+            <View style={moodStyle.moodContainer}>
+                <View style={moodStyle.AddContainer}>
+                    <Text style={moodStyle.addEntryText}>Log a new entry</Text>
+                    {/* <img src={require("./AddButton.png")} style={moodStyle.imgStyle}/> */}
+                </View>
+                <PreviousEntries/>
+            </View>
+
+
 
         </SafeAreaView>
     )
@@ -15,8 +22,8 @@ export default function MoodEntriesComponent(){
 
 function PreviousEntries(){
     return(
-        <ScrollView persistentScrollbar style={moodStyle.moodContainer} contentContainerStyle={moodStyle.contentStyle}>
-            <AddEntryComponent/>
+        <ScrollView persistentScrollbar style={moodStyle.entryContainer} contentContainerStyle={moodStyle.contentStyle}>
+            <PreviousEntryComponent/>
         </ScrollView>
     )
 }
@@ -33,9 +40,35 @@ const moodStyle = StyleSheet.create({
   },
     // grey background
     moodContainer: {
-        backgroundColor: '#F1F1F1', //'#f3f3f3'
+        backgroundColor: '#dbdbdb', //'#f3f3f3'
+        flex: 1,
+        columnGap: 0,
+        rowGap: 0,
         width: 410,
-        height: 600
+        minHeight: 600
+    },
+
+    entryContainer: {
+        width: 410,
+        height: 300
+    },
+
+    AddContainer: {
+        flex: 1,
+        flexDirection: 'row',
+        columnGap: 120,
+        maxHeight: 80
+    },
+
+        imgStyle: {
+        width: 50,
+        height: 50,
+    },
+
+    addEntryText: {
+        fontSize: 25,
+        paddingTop: 30,
+        paddingLeft: 30,
     },
 
     contentStyle: {
