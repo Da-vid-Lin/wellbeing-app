@@ -69,33 +69,43 @@ export default function CreateRoutineScreen() {
 
     // Validation checks before creating a routine
     async function handleCreate() {
+        const missing: string[] = [];
+
         if (name.trim() === "") {
-            Alert.alert('Validation', 'Please enter a routine name.');
-            return;
+            missing.push('Please enter a routine name.')
         }
 
         if (!start) {
-            Alert.alert('Validation', 'Please select a start time.');
-            return;
+            missing.push('Please select a start time.')
         }
 
         if (!end) {
-            Alert.alert('Validation', 'Please select an end time.');
-            return;
+            missing.push('Please select an end time.')
         }
 
         if (!scheduleId) {
-            Alert.alert('Validation', 'Please select a schedule.');
-            return;
+            missing.push('Please select a schedule.')
         }
 
         if (days === '0' && hours === '0' && mins === '0') {
-            Alert.alert('Validation', 'Please enter an interval.');
+            missing.push('Please enter an interval.')
+        }
+
+        if (start && end && end <= start) {
+            missing.push('End time must be after Start time.');
+        }
+
+        if (missing.length === 1) {
+            Alert.alert('Validation', missing[0]);
+            return;
+        }
+        else if (missing.length > 1) {
+            Alert.alert('Validation', `Please fill in required fields`);
             return;
         }
     
         const interval = buildInterval(days, hours, mins);
-        await createRoutine(db, name.trim(), start.toString(), end.toString(), interval, scheduleId, description.trim() || undefined);
+        await createRoutine(db, name.trim(), start!.toString(), end!.toString(), interval, scheduleId, description.trim() || undefined);
         resetSchedule(dispatch);
         router.replace('/(tabs)/tasks');
     }
