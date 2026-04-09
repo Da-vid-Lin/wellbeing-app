@@ -79,6 +79,11 @@ export default function DatabaseDemo() {
     initAndLoadData();
   }, [db]);
 
+  // ============================================================
+  // Mood
+  // ============================================================
+
+  // Run on add mood button, validates input and calls database
   const handleAddMood = async () => {
     if (!moodInput.trim()) {
       Alert.alert('Please enter a mood name');
@@ -99,6 +104,7 @@ export default function DatabaseDemo() {
     }
   };
 
+  // Run on delete moods button, calls delete all moods
   const handleDeleteMoods = async () => {
     try {
       await deleteAllMoods(db);
@@ -110,6 +116,7 @@ export default function DatabaseDemo() {
     }
   }
 
+  // Run on delete mood logs button, calls delete all mood logs
   const handleDeleteMoodLogs = async () => {
     try {
       await deleteAllMoodLogs(db);
@@ -120,6 +127,10 @@ export default function DatabaseDemo() {
       setError(err instanceof Error ? err.message : 'Failed to add mood');
     }
   }
+
+  // ============================================================
+  // Level and XP
+  // ============================================================
 
   const handleIncreaseLevel = async () => {
     if (!levelData) return;
@@ -168,6 +179,10 @@ export default function DatabaseDemo() {
       setError(err instanceof Error ? err.message : 'Failed to add task');
     }
   };
+
+  // ============================================================
+  // Tasks
+  // ============================================================
 
   const handleToggleTaskMarked = async (task: TaskType) => {
     try {
