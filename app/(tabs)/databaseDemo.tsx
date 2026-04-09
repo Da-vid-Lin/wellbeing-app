@@ -110,6 +110,17 @@ export default function DatabaseDemo() {
     }
   }
 
+  const handleDeleteMoodLogs = async () => {
+    try {
+      await deleteAllMoodLogs(db);
+      await loadAllData();
+      setMoodInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+  }
+
   const handleIncreaseLevel = async () => {
     if (!levelData) return;
     try {
@@ -291,6 +302,11 @@ export default function DatabaseDemo() {
 
       <View style={styles.section}>
         <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
+          onPress={handleDeleteMoodLogs}>
+          <Text style={styles.buttonText}>Delete Mood Logs</Text>
+        </TouchableOpacity>
         {moodLogs.length === 0 ? (
           <Text style={styles.emptyText}>No mood logs found</Text>
         ) : (
