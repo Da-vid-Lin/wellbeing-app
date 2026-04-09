@@ -138,7 +138,7 @@ export default function SelectScheduleScreen() {
                 style={({ pressed }) => [styles.createBtn, pressed && styles.pressed]}
                 onPress={handleCreate}
             >
-                <Text style={styles.createBtnText}>Create</Text>
+                <Text style={styles.createBtnText}>Create Schedule</Text>
             </Pressable>
         </View>
     );
