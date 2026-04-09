@@ -2,6 +2,9 @@
 // TASK CRUD
 // ============================================================================
 
+import * as SQLite from 'expo-sqlite';
+type Database = SQLite.SQLiteDatabase;
+
 export async function createTask(
     db: Database,
     name: string,
@@ -45,7 +48,7 @@ export async function updateTask(
             name,
             description || null,
             completionDate || null,
-            marked !== undefined ? (marked ? 1 : 0) : undefined,
+            marked !== undefined ? (marked ? 1 : 0) : 0,
             id,
         ]
     );
@@ -68,5 +71,3 @@ export async function deleteTask(db: Database, id: number): Promise<number> {
     const result = await db.runAsync('DELETE FROM task WHERE id = ?', [id]);
     return result.changes;
 }
-
-

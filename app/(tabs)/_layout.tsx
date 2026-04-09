@@ -8,6 +8,7 @@ export default function TabLayout() {
             <Tabs.Screen name="sleep" options={{ title: 'Sleep' }} />
             <Tabs.Screen name="mood" options={{ title: 'Mood' }} />
             <Tabs.Screen name="tasks" options={{ title: 'Task' }} />
+            <Tabs.Screen name="databaseDemo" options={{ title: 'Demo' }} />
         </Tabs>
     );
 }
