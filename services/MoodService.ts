@@ -27,7 +27,7 @@ export async function createMoodLog(db: Database, moodId: number): Promise<numbe
 }
 
 export async function getMoodIDByName(db: Database, name: String) {
-    return db.getFirstAsync('SELECT id FROM mood WHERE mood.name = ?', [name]).id;
+    return db.getFirstAsync('SELECT id FROM mood WHERE mood.name = ?', [name]);
 }
 
 export async function getMoodIDByNameCreateOtherwise(db: Database, name: string): Promise<number> {
