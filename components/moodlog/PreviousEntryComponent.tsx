@@ -56,18 +56,20 @@ export default function PreviousEntryComponent(){
             <View  style={moodStyle.entriesContainer} >
                 <View style={styles.section}>
                     <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
-                    {moodLogs.length === 0 ? (
-                    <Text style={styles.emptyText}>No mood logs found</Text>
-                        ) : (
-                        moodLogs.map((log) => (
-                            <View key={log.id} style={styles.card}>
-                                <Text style={styles.label}>{log.name}</Text>
-                                <Text style={styles.secondaryText}>
-                                    Logged: {new Date(log.createdAt).toLocaleString()}
-                                </Text>
-                            </View>
-                        ))
-                    )}
+                    <ScrollView persistentScrollbar style={moodStyle.entryContainer} >
+                      {moodLogs.length === 0 ? (
+                      <Text style={styles.emptyText}>No mood logs found</Text>
+                          ) : (
+                          moodLogs.map((log) => (
+                              <View key={log.id} style={styles.card}>
+                                  <Text style={styles.label}>{log.name}</Text>
+                                  <Text style={styles.secondaryText}>
+                                      Logged: {new Date(log.createdAt).toLocaleString()}
+                                  </Text>
+                              </View>
+                          ))
+                      )}
+                    </ScrollView> 
                 </View>
             </View>
         </SafeAreaView>
@@ -93,6 +95,10 @@ const moodStyle = StyleSheet.create({
         height: 50,
     },
 
+    entryContainer: {
+        width: 350,
+        height: 540
+    },
     addEntryText: {
         fontSize: 25,
     },
@@ -168,7 +174,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 8,
     borderLeftWidth: 4,
-    borderLeftColor: '#0067b6',
+    borderLeftColor: '#69BCFF',
   },
   row: {
     flexDirection: 'row',
