@@ -253,6 +253,7 @@ export default function DatabaseDemo() {
 
       {error && <Text style={styles.errorText}>Error: {error}</Text>}
 
+      { /* Level and XP */ }
       <View style={styles.section}>
         <Text style={styles.subtitle}>Player Progress</Text>
         <View style={styles.card}>
@@ -279,6 +280,7 @@ export default function DatabaseDemo() {
         </View>
       </View>
 
+      { /* Mood */ }
       <View style={styles.section}>
         <TextInput
           style={styles.input}
@@ -294,6 +296,7 @@ export default function DatabaseDemo() {
         </TouchableOpacity>
       </View>
 
+      { /* Listing moods */ }
       <View style={styles.section}>
         <Text style={styles.subtitle}>Mood Categories ({moods.length})</Text>
         <TouchableOpacity
@@ -315,6 +318,7 @@ export default function DatabaseDemo() {
         )}
       </View>
 
+      { /* List mood logs */ }
       <View style={styles.section}>
         <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
         <TouchableOpacity
@@ -336,6 +340,7 @@ export default function DatabaseDemo() {
         )}
       </View>
 
+      { /* Tasks */ }
       <View style={styles.section}>
         <Text style={styles.subtitle}>Tasks ({tasks.length})</Text>
 
