@@ -3,19 +3,20 @@ import { ScrollView, StyleSheet, Text, View, FlatList, Pressable } from "react-n
 import { getAllJournals } from "../../services/JournalService";
 import { useState, useCallback } from "react";
 import { useSQLiteContext } from "expo-sqlite";
+import { useRouter } from "expo-router";
 import AddButton from "../AddButton";
-import JournalEntry from "@/models/JournalEntry";
 
 type JournalEntryRow = {
     id: number;
     title: string;
     content: string;
-    creationTime: Date;
-    lastModified: Date;
+    password: string;
+    createdAt: number;
 };
 
 export default function JournalEntryList() {
     const db = useSQLiteContext();
+    const router = useRouter();
 
     const [entries, setEntries] = useState<JournalEntryRow[]>([]);
 
@@ -34,11 +35,14 @@ export default function JournalEntryList() {
     
 
     function createEntryBlock({ item }: { item: JournalEntryRow }) {
+        const date: Date = new Date(item.createdAt);
         return (
             <Pressable
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+                onPress={() => router.push({ pathname: '/journal/EditJournalEntry', params: { id: item.id } })}
+            >
                 <Text style={styles.rowName}>{item.title}</Text>
-                <Text style={styles.rowDesc}>Created at: {item.creationTime.toDateString()}</Text>
+                <Text style={styles.rowDesc}>Created at: {date.toUTCString()}</Text>
             </Pressable>
         );
     }
@@ -94,9 +98,10 @@ const styles = StyleSheet.create({
 
     // Rows (journal entry buttons)
     row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+        flexDirection: 'column',
+        // flexDirection: 'row',
+        // alignItems: 'center',
+        // justifyContent: 'space-between',
         paddingVertical: 10,
         paddingHorizontal: 8,
         borderBottomWidth: 1,

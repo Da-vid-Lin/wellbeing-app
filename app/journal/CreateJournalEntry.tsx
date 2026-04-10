@@ -8,8 +8,8 @@ type JournalEntryRow = {
     id: number;
     title: string;
     content: string;
-    creationTime: Date;
-    lastModified: Date;
+    password: null;
+    createdAt: number;
 };
 
 export default function CreateJournalEntry() {
@@ -58,11 +58,6 @@ export default function CreateJournalEntry() {
                 />
 
                 <View style={styles.actionsRow}>
-                    <Pressable 
-                        style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}
-                    >
-                        <Text style={styles.secondaryBtnText}>Cancel</Text>
-                    </Pressable>
                     <Pressable 
                         style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
                         onPress={handleCreateEntry}

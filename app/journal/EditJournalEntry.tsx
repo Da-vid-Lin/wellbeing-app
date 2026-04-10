@@ -1,31 +1,87 @@
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { useState } from "react";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useState, useEffect } from "react";
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { updateJournal, getJournal, deleteJournal } from "@/services/JournalService";
 
 type JournalEntryRow = {
     id: number;
     title: string;
     content: string;
-    creationTime: Date;
-    lastModified: Date;
+    password: string;
+    createdAt: number;
 };
 
 export default function EditJournalEntry() {
+    const { id } = useLocalSearchParams(); 
+
+    const db = useSQLiteContext();
+    const router = useRouter();
+
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
+    const [dateCreated, setDateCreated] = useState<number>(Date.now());
+    
+    useEffect(() => {
+        async function load() {
+            const entry = await getJournal(db, Number(id)) as JournalEntryRow | null;
+            if(!entry) return;
+
+            setTitle(entry!.title);
+            setContent(entry!.content);
+            setDateCreated(entry!.createdAt);
+        }
+        load();
+    }, [db, id]);
+
+    const handleEditEntry = async () => {
+        // todo create new entry
+        if(!title) {
+            Alert.alert("Edit journal entry", "Please enter a title for your journal entry.");
+            return;
+        }
+
+        if(!content) {
+            Alert.alert("Edit journal entry", "Got nothing to say about your day? You can do better than that!");
+            return;
+        }
+        
+        await updateJournal(db, Number(id), title, content);
+        router.replace("/(tabs)/journal");
+    };
+
+    const handleDeleteEntry = async () => {
+        Alert.alert(
+          "Delete journal entry?",
+          "This action cannot be undone. Are you sure you want to delete this entry?",
+          [
+            { text: "Cancel", style: "cancel" },
+            {
+              text: "Delete",
+              style: "destructive",
+              onPress: async () => {
+                await deleteJournal(db, Number(id));
+                router.replace("/(tabs)/journal");
+              },
+            },
+          ],
+          { cancelable: true }
+        );
+    };
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <Text style={styles.title}>Edit Journal Entry</Text>
 
             <View style={styles.card}>
-                <Text style={styles.metaText}>Created: —</Text>
-                <Text style={styles.metaText}>Last modified: —</Text>
+                <Text style={styles.metaText}>Created: {(new Date(dateCreated)).toUTCString()}</Text>
 
                 <Text style={styles.label}>Title</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Entry title"
                     placeholderTextColor="#9EB3C8"
+                    value={title}
                     onChangeText={setTitle}
                 />
 
@@ -34,21 +90,25 @@ export default function EditJournalEntry() {
                     style={[styles.input, styles.inputMultiline]}
                     placeholder="Update your entry..."
                     placeholderTextColor="#9EB3C8"
+                    value={content}
                     onChangeText={setContent}
                     multiline
                 />
 
                 <View style={styles.actionsRow}>
-                    <Pressable style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}>
-                        <Text style={styles.secondaryBtnText}>Discard</Text>
-                    </Pressable>
-                    <Pressable style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}>
+                    <Pressable 
+                        style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
+                        onPress={handleEditEntry}
+                    >
                         <Text style={styles.primaryBtnText}>Save</Text>
                     </Pressable>
                 </View>
 
-                <Pressable style={({ pressed }) => [styles.dangerBtn, pressed && styles.pressed]}>
-                    <Text style={styles.dangerBtnText}>Delete Entry</Text>
+                <Pressable 
+                    style={({ pressed }) => [styles.dangerBtn, pressed && styles.pressed]}
+                    onPress={handleDeleteEntry}
+                >
+                    <Text style={styles.dangerBtnText}>Delete</Text>
                 </Pressable>
             </View>
         </ScrollView>
