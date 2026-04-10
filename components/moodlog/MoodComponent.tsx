@@ -4,12 +4,9 @@ import HomeMoodButton from "../HomeMoodButton";
 
 export default function MoodComponent(){
     return(
-        <SafeAreaView>
-                            
-            <Text style={moodStyle.moodHeading}>How are you feeling today?</Text>
+        <SafeAreaView>           
+            <Text style={moodStyle.moodHeading} >How are you feeling today?</Text>
             <PresetMoods/>
-    
-
         </SafeAreaView>
     )
 }

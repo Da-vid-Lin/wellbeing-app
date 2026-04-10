@@ -2,7 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
 import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, deleteAllMoods, deleteAllMoodLogs } from '../../services/MoodService';
+import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, deleteAllMoods, deleteAllMoodLogs, getMoodIDByName } from '../../services/MoodService';
 import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../../services/TaskService';
 
 type MoodType = {
@@ -44,6 +44,7 @@ export default function DatabaseDemo() {
   const [error, setError] = useState<string | null>(null);
 
   const [moodInput, setMoodInput] = useState('');
+  const [moodLogInput, setMoodLogInput] = useState('');
   const [taskName, setTaskName] = useState('');
   const [taskDescription, setTaskDescription] = useState('');
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
@@ -91,11 +92,7 @@ export default function DatabaseDemo() {
     }
 
     try {
-      const moodResult = await getMoodIDByNameCreateOtherwise(
-        db,
-        moodInput.trim()
-      );
-      await createMoodLog(db, moodResult.id);
+      await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
       await loadAllData();
       setMoodInput('');
       setError(null);
@@ -103,6 +100,29 @@ export default function DatabaseDemo() {
       setError(err instanceof Error ? err.message : 'Failed to add mood');
     }
   };
+
+  // Run on add mood log button, valdiates mood and calls database
+  const handleAddMoodLog = async () => {
+    if (!moodLogInput.trim()) {
+      Alert.alert('Please enter a mood name');
+      return;
+    }
+
+    try {
+      const moodResult = await getMoodIDByName(db, moodLogInput.trim());
+      if (!moodResult) {
+        Alert.alert('Mood does not exist, add it first');
+        return;
+      }
+
+      await createMoodLog(db, moodResult.id);
+      await loadAllData();
+      setMoodLogInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+  }
 
   // Run on delete moods button, calls delete all moods
   const handleDeleteMoods = async () => {
@@ -316,6 +336,22 @@ export default function DatabaseDemo() {
             </View>
           ))
         )}
+      </View>
+
+      { /* Mood log */ }
+      <View style={styles.section}>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter existing"
+          value={moodInput}
+          onChangeText={setMoodLogInput}
+          placeholderTextColor="#999"
+        />
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
+          onPress={handleAddMoodLog}>
+          <Text style={styles.buttonText}>Add Mood Log</Text>
+        </TouchableOpacity>
       </View>
 
       { /* List mood logs */ }
