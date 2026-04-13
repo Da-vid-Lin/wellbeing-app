@@ -188,12 +188,10 @@ export default function SleepDisplay(){
         }
 
         if (sleepHours === sleepTimeGoal.getHours() && wakeHours === wakeTimeGoal.getHours()){
-            if (sleepMins === sleepTimeGoal.getMinutes()){
-                console.log('true')
+            if (sleepMins === sleepTimeGoal.getMinutes() && wakeMins === wakeTimeGoal.getMinutes()){
                 return true;
             }
         }
-        console.log('false');
         return false;
     }
 
