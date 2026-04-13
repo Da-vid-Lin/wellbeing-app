@@ -22,17 +22,17 @@ export default function SleepDisplay(){
 
     const [sleepTimeGoal, setSleepTimeGoal] = useState<Date | null>(null);
     const [wakeTimeGoal, setWakeTimeGoal] = useState<Date | null>(null);
-    const [timeThreshold, setTimeTheshold] = useState<number | null>(null);
+    //const [timeThreshold, setTimeTheshold] = useState<number | null>(null);
 
     const [editGoals, setEditGoals] = useState(false);
 
     const [sleepTimeGoalText, setSleepTimeGoalText] = useState('');
     const [wakeTimeGoalText, setWakeTimeGoalText] = useState('');
-    const [timeThresholdText, setTimeThresholdText] = useState('');
+    //const [timeThresholdText, setTimeThresholdText] = useState('');
 
     const [newSleepTime, setNewSleepTime] = useState<Date | null>(null);
     const [newWakeTime, setNewWakeTime] =  useState<Date | null>(null);
-    const [newThreshold, setNewThreshold] = useState<number | null>(null);
+    //const [newThreshold, setNewThreshold] = useState<number | null>(null);
 
     const loadSleepLogs = async () => {
         const allSleepLogs = (await getAllSleepLogs(db) as SleepLogType[]);
@@ -172,8 +172,31 @@ export default function SleepDisplay(){
         setWakeTimeGoal(newWakeTime);
 
         setSleepTimeGoalText(newSleepTime.toLocaleTimeString());
-        setWakeTimeGoalText(newWakeTime.toLocaleTimeString())
+        setWakeTimeGoalText(newWakeTime.toLocaleTimeString());
+
+        setEditGoals(false);
     }
+
+    const sleepGoalMet = (sleepTime : number, wakeTime: number) => {
+        var sleepHours = new Date(sleepTime).getHours();
+        var sleepMins = new Date(sleepTime).getMinutes();
+        var wakeHours = new Date(wakeTime).getHours();
+        var wakeMins = new Date(wakeTime).getMinutes();
+
+        if (!sleepTimeGoal || !wakeTimeGoal){
+            return false;
+        }
+
+        if (sleepHours === sleepTimeGoal.getHours() && wakeHours === wakeTimeGoal.getHours()){
+            if (sleepMins === sleepTimeGoal.getMinutes()){
+                console.log('true')
+                return true;
+            }
+        }
+        console.log('false');
+        return false;
+    }
+
 
     useEffect(() => {
         const initAndLoadData = async () => {
@@ -204,7 +227,7 @@ export default function SleepDisplay(){
                                     <Text style={styles.timePickerText}>{newSleepTime ? newSleepTime.toLocaleTimeString() : 'Select'}</Text>
                                 </Pressable>
                             ):(
-                                <Text>{sleepTimeGoalText ? (sleepTimeGoalText):("None Set")}</Text>
+                                <Text style={{textAlign:'center'}}>{sleepTimeGoalText ? (sleepTimeGoalText):("None Set")}</Text>
                             )}
                             
                         </View>
@@ -217,11 +240,12 @@ export default function SleepDisplay(){
                                     <Text style={styles.timePickerText}>{newWakeTime ? newWakeTime.toLocaleTimeString() : 'Select'}</Text>
                                 </Pressable>
                             ): (
-                                <Text>{wakeTimeGoal ? (wakeTimeGoalText):("None Set")}</Text>
+                                <Text style={{textAlign:'center'}}>{wakeTimeGoal ? (wakeTimeGoalText):("None Set")}</Text>
                             )}
                             
                         </View>
-                        <View>
+                        {/*<View>
+                            
                             <Text style={styles.label}>Threshold (mins)</Text>
                             {editGoals ? (
                                 <TextInput
@@ -233,7 +257,7 @@ export default function SleepDisplay(){
                                 <Text>{timeThresholdText ? (timeThresholdText) : ("None Set")}</Text>
                             )}
                             
-                        </View>
+                        </View>*/}
                     </View>
                     <View>
                         {editGoals ? (
@@ -292,8 +316,12 @@ export default function SleepDisplay(){
                                     </>
                                 ):(
                                     <>
+                                    {sleepGoalMet(log.sleepTime,log.wakeTime) && (
+                                        <Text style={{fontWeight:'bold',textAlign:'center'}}>Goal Met!</Text>
+                                    )}
                                     <Text>Sleep time: {new Date(log.sleepTime).toLocaleString()}</Text>
                                     <Text>Wake time: {new Date(log.wakeTime).toLocaleString()}</Text>
+                                    
                                     <View style={styles.btnRow}>
                                         <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={() => startEditLog(log)}>
                                             <Text style={styles.btnText}>Edit</Text>
@@ -367,6 +395,7 @@ const styles = StyleSheet.create({
         color: '#1A2B3C',
         marginBottom: 6,
         marginTop: 12,
+        textAlign:'center',
     },
     input: {
         backgroundColor: '#FFFFFF',
