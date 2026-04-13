@@ -1,12 +1,10 @@
 import {View, Text, StyleSheet, TextInput, ScrollView, Pressable, Alert} from 'react-native';
 import { useEffect, useState } from 'react';
 import AddButton from './TaskButton';
-import {useSleepForm} from '../context/sleepContext';
 import { getSleepLog, getAllSleepLogs, updateSleepLog, deleteSleepLog } from '@/services/SleepService';
 import { useSQLiteContext } from 'expo-sqlite';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { formatDateTime, timestampToDate } from '@/utils/formatTime';
-import { deleteTask } from '@/services/TaskService';
 
 type SleepLogType = {
     id: number;
@@ -17,12 +15,24 @@ type SleepLogType = {
 
 export default function SleepDisplay(){
     const db = useSQLiteContext();
-    const { state, dispatch } = useSleepForm();
-    
     const [sleepLogs, setSleepLogs] = useState<SleepLogType[]>([]);
     const [editingLogId, setEditingLogId] = useState<number | null>(null);
     const [editingSleepTime, setEditingSleepTime] = useState<number | null>(null);
     const [editingWakeTime, setEditingWakeTime] = useState<number | null>(null);
+
+    const [sleepTimeGoal, setSleepTimeGoal] = useState<Date | null>(null);
+    const [wakeTimeGoal, setWakeTimeGoal] = useState<Date | null>(null);
+    const [timeThreshold, setTimeTheshold] = useState<number | null>(null);
+
+    const [editGoals, setEditGoals] = useState(false);
+
+    const [sleepTimeGoalText, setSleepTimeGoalText] = useState('');
+    const [wakeTimeGoalText, setWakeTimeGoalText] = useState('');
+    const [timeThresholdText, setTimeThresholdText] = useState('');
+
+    const [newSleepTime, setNewSleepTime] = useState<Date | null>(null);
+    const [newWakeTime, setNewWakeTime] =  useState<Date | null>(null);
+    const [newThreshold, setNewThreshold] = useState<number | null>(null);
 
     const loadSleepLogs = async () => {
         const allSleepLogs = (await getAllSleepLogs(db) as SleepLogType[]);
@@ -121,6 +131,50 @@ export default function SleepDisplay(){
         });
     }
 
+    function openSleepTimePicker(){
+        DateTimePickerAndroid.open({
+            value: newSleepTime ? newSleepTime : new Date(),
+            mode:'time',
+            is24Hour: true,
+            onChange: (timeEvent, selectedTime) => {
+                if (timeEvent.type === 'set' && selectedTime){
+                    setNewSleepTime(selectedTime);
+                }
+            }
+        })
+    }
+
+    function openWakeTimePicker(){
+        DateTimePickerAndroid.open({
+            value: newWakeTime ? newWakeTime : new Date(),
+            mode:'time',
+            is24Hour: true,
+            onChange: (timeEvent, selectedTime) => {
+                if (timeEvent.type === 'set' && selectedTime){
+                    setNewWakeTime(selectedTime);
+                }
+            }
+        })
+    }
+
+
+    const handleSaveGoals = () => {
+        if (!newSleepTime){
+            Alert.alert("Enter a sleep time goal");
+            return;
+        }
+        if (!newWakeTime){
+            Alert.alert("Enter a wake time goal");
+            return;
+        }
+
+        setSleepTimeGoal(newSleepTime);
+        setWakeTimeGoal(newWakeTime);
+
+        setSleepTimeGoalText(newSleepTime.toLocaleTimeString());
+        setWakeTimeGoalText(newWakeTime.toLocaleTimeString())
+    }
+
     useEffect(() => {
         const initAndLoadData = async () => {
             try {
@@ -143,29 +197,69 @@ export default function SleepDisplay(){
                 <View style={styles.row}>
                         <View>
                             <Text style={styles.label}>Sleep Time</Text>
-                            <TextInput
-                                style={styles.input}
-                            ></TextInput>
+                            {editGoals ? (
+                                <Pressable
+                                    style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
+                                    onPress={openSleepTimePicker}>
+                                    <Text style={styles.timePickerText}>{newSleepTime ? newSleepTime.toLocaleTimeString() : 'Select'}</Text>
+                                </Pressable>
+                            ):(
+                                <Text>{sleepTimeGoalText ? (sleepTimeGoalText):("None Set")}</Text>
+                            )}
+                            
                         </View>
                         <View>
                             <Text style={styles.label}>Wake Time</Text>
-                            <TextInput
-                                style={styles.input}
-                            ></TextInput>
+                            {editGoals ? (
+                                <Pressable
+                                    style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
+                                    onPress={openWakeTimePicker}>
+                                    <Text style={styles.timePickerText}>{newWakeTime ? newWakeTime.toLocaleTimeString() : 'Select'}</Text>
+                                </Pressable>
+                            ): (
+                                <Text>{wakeTimeGoal ? (wakeTimeGoalText):("None Set")}</Text>
+                            )}
+                            
                         </View>
                         <View>
-                            <Text style={styles.label}>Threshold</Text>
-                            <TextInput
+                            <Text style={styles.label}>Threshold (mins)</Text>
+                            {editGoals ? (
+                                <TextInput
+                                placeholder={timeThresholdText}
+                                onChangeText={setTimeThresholdText}
                                 style={styles.input}
-                            ></TextInput>
+                                ></TextInput>
+                            ):(
+                                <Text>{timeThresholdText ? (timeThresholdText) : ("None Set")}</Text>
+                            )}
+                            
                         </View>
                     </View>
-                <AddButton label="+ New Sleep Log" route="/sleep/createSleepLog"></AddButton>
+                    <View>
+                        {editGoals ? (
+                            <View style={styles.btnRow}>
+                                <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={handleSaveGoals}>
+                                    <Text style={styles.btnText}>Save</Text>
+                                </Pressable>
+                                <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
+                                        onPress={() => setEditGoals(false)}>
+                                    <Text style={styles.btnText}>Cancel</Text>
+                                </Pressable>
+                            </View>
+                        ):(
+                            <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={()=>setEditGoals(true)}>
+                                <Text style={styles.btnText}>Update Goals</Text>
+                            </Pressable>
+                        )}
+                        
+                    </View>
             </View>
             <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>Sleep History</Text>
+                    
                 </View>
+                <AddButton label="+ New Sleep Log" route="/sleep/createSleepLog"></AddButton>
                 {
                     sleepLogs.length === 0 ? (
                         <Text style={styles.emptyText}>No sleep history found.</Text>
@@ -174,13 +268,13 @@ export default function SleepDisplay(){
                             <View key={log.id} style={styles.card}>
                                 {editingLogId === log.id ? (
                                     <>
-                                    <Text style={styles.label}>Start</Text>
+                                    <Text style={styles.label}>Sleep Time</Text>
                                     <Pressable
                                         style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
                                         onPress={openStartPicker}>
                                     <Text style={styles.timePickerText}>{editingSleepTime ? formatDateTime(editingSleepTime) : 'Select date & time'}</Text>
                                     </Pressable>
-                                    <Text style={styles.label}>End</Text>
+                                    <Text style={styles.label}>Wake Time</Text>
                                     <Pressable
                                         style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
                                         onPress={openEndPicker}>

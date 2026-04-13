@@ -94,7 +94,7 @@ export default function CreateSleepLogScreen(){
         <Stack.Screen options={{title:"Create Sleep Log"}}/>
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             {/* Start Time Section */}
-            <Text style={styles.label}>Start</Text>
+            <Text style={styles.label}>Sleep Time</Text>
             <Pressable
                 style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
                 onPress={openStartPicker}
@@ -102,21 +102,21 @@ export default function CreateSleepLogScreen(){
             <Text style={styles.timePickerText}>{start ? formatDateTime(start) : 'Select date & time'}</Text>
             </Pressable>
             
-                {/* End Time Section */}
-                <Text style={styles.label}>End</Text>
+            {/* End Time Section */}
+            <Text style={styles.label}>Wake Time</Text>
+            <Pressable
+                style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
+                onPress={openEndPicker}
+            >
+            <Text style={styles.timePickerText}>{end ? formatDateTime(end) : 'Select date & time'}</Text>
+            </Pressable>
+                {/* Submit Button */}
                 <Pressable
-                    style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
-                    onPress={openEndPicker}
+                    style={({ pressed }) => [styles.createBtn, pressed && styles.pressed]}
+                    onPress={handleCreate}
                 >
-                <Text style={styles.timePickerText}>{end ? formatDateTime(end) : 'Select date & time'}</Text>
-                </Pressable>
-                    {/* Submit Button */}
-                    <Pressable
-                        style={({ pressed }) => [styles.createBtn, pressed && styles.pressed]}
-                        onPress={handleCreate}
-                    >
-                    <Text style={styles.createBtnText}>Create Sleep Log</Text>
-                </Pressable>
+                <Text style={styles.createBtnText}>Create Sleep Log</Text>
+            </Pressable>
         </ScrollView>
         </>
     );

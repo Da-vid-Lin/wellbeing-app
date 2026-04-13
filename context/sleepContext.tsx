@@ -2,8 +2,8 @@ import { createContext, useContext, useReducer } from 'react';
 
 // Default states of our sleep form
 export const initialState = {
-    sleepTimeGoal: null as number | null,
-    wakeTimeGoal: null as number | null,
+    sleepTimeGoal: null as Date | null,
+    wakeTimeGoal: null as Date | null,
     timeThreshold: 15 as number,
 };
 
@@ -37,11 +37,11 @@ export function sleepReducer(state: typeof initialState, action: { type: string;
 // Rather than having to write dispatch({type: 'SET_UNITS',payload: 'imperial'})
 // Makes re-using these much easier to type 
 
-export function setSleepTimeGoal(dispatch: any, time: number) {
+export function setSleepTimeGoal(dispatch: any, time: Date) {
     dispatch({ type: SLEEP.SET_SLEEP_TIME, payload: {time } });
 }
 
-export function setWakeTimeGoal(dispatch: any, time: number) {
+export function setWakeTimeGoal(dispatch: any, time: Date) {
     dispatch({ type: SLEEP.SET_WAKE_TIME, payload: {time } });
 }
 
