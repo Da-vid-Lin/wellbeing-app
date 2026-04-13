@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import HomeMoodButton from "../HomeMoodButton";
 
-export default function MoodComponent(){
+export default function HomeMoodComponent(){
     return(
         <SafeAreaView>           
             <Text style={moodStyle.moodHeading} >How are you feeling today?</Text>
@@ -14,11 +14,11 @@ export default function MoodComponent(){
 function PresetMoods(){
     return(
         <ScrollView horizontal persistentScrollbar style={moodStyle.moodContainer} contentContainerStyle={moodStyle.contentStyle}>
-            <HomeMoodButton icon="smile" color="#c66000a3" bgcolor="#ffe8a5"/>
-            <HomeMoodButton icon="frown" color="#4e50cebb" bgcolor="#b5c5ff"/>
-            <HomeMoodButton icon="angry" color="#a32e2ebb" bgcolor="rgb(255, 140, 122)"/>
-            <HomeMoodButton icon="meh" color="#7c7c98bb" bgcolor="#cfd2e8"/>
-            <HomeMoodButton icon="tired" color="#477892bb" bgcolor="#bef6ff"/>
+            <HomeMoodButton mood={"Happy"} width={70}/>
+            <HomeMoodButton mood={"upset"} width={70}/>
+            <HomeMoodButton mood={"angry"} width={70}/>
+            <HomeMoodButton mood={"bored"} width={70}/>
+            <HomeMoodButton mood={"tired"} width={70}/>
         </ScrollView>
     )
 }

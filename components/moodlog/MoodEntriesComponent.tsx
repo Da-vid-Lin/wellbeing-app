@@ -12,19 +12,11 @@ export default function MoodEntriesComponent(){
             <Text style={moodStyle.entriesHeading}>Mood Entries</Text>
             <View style={moodStyle.moodContainer}>
                 <PreviousEntryComponent/>
-                <View style={moodStyle.button}><AddButton label="Add a new entry" route="../../app/moods/createMood.tsx"/></View>
+                <View style={moodStyle.button}><AddButton label="Add a new entry" route=".././moods/createMood"/></View>
             </View>
         </SafeAreaView>
     )
 }
-
-// function PreviousEntries(){
-//     return(
-//         <ScrollView persistentScrollbar style={moodStyle.entryContainer} contentContainerStyle={moodStyle.contentStyle}>
-            
-//         </ScrollView>
-//     )
-// }
 
 const moodStyle = StyleSheet.create({
     entriesHeading: {
@@ -37,8 +29,8 @@ const moodStyle = StyleSheet.create({
         backgroundColor: '#ffffff'
   },
   button: {
-    width: 350,
-    paddingLeft: 60,
+    width: 380,
+    paddingLeft: 30,
     marginBottom: 10
   },
     // grey background
@@ -48,7 +40,7 @@ const moodStyle = StyleSheet.create({
         columnGap: 0,
         rowGap: 0,
         width: 410,
-        minHeight: 650
+        minHeight: 660
     },
 
 
