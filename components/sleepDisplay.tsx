@@ -5,6 +5,7 @@ import { getSleepLog, getAllSleepLogs, updateSleepLog, deleteSleepLog } from '@/
 import { useSQLiteContext } from 'expo-sqlite';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { formatDateTime, timestampToDate } from '@/utils/formatTime';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 
 type SleepLogType = {
     id: number;
@@ -317,8 +318,21 @@ export default function SleepDisplay(){
                                     {sleepGoalMet(log.sleepTime,log.wakeTime) && (
                                         <Text style={{fontWeight:'bold',textAlign:'center'}}>Goal Met!</Text>
                                     )}
-                                    <Text>Sleep time: {new Date(log.sleepTime).toLocaleString()}</Text>
-                                    <Text>Wake time: {new Date(log.wakeTime).toLocaleString()}</Text>
+                                    <View style={styles.row}>
+                                        <View style={styles.col}>
+                                            <Text style={styles.label}>Sleep time</Text>
+                                            <Text>{new Date(log.sleepTime).toLocaleTimeString()}</Text>
+                                            <Text>{new Date(log.sleepTime).toLocaleDateString()}</Text>
+                                        </View>
+                                        <View>
+                                            <FontAwesome6 name="arrow-right" size={24} color="black" />
+                                        </View>
+                                        <View style={styles.col}>
+                                            <Text style={styles.label}>Wake time</Text>
+                                            <Text>{new Date(log.wakeTime).toLocaleTimeString()}</Text>
+                                            <Text>{new Date(log.wakeTime).toLocaleDateString()}</Text>
+                                        </View>
+                                    </View>
                                     
                                     <View style={styles.btnRow}>
                                         <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={() => startEditLog(log)}>
@@ -385,6 +399,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         borderBottomWidth: 1,
         borderBottomColor: '#E8EEF3',
+    },
+    col:{
+        flexDirection:'column',
+        alignItems:'center',
+        textAlign:'center',
     },
     // Labels and inputs
     label: {
