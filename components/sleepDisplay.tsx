@@ -220,6 +220,15 @@ export default function SleepDisplay(){
     }
     */
 
+    const calcSleepHours = (sleepTime:number, wakeTime: number) => {
+        return Math.floor(Math.abs(sleepTime - wakeTime) / 36e5)
+    } 
+
+    const calcSleepMins = (sleepTime:number, wakeTime: number) => {
+        var totalMins = Math.abs(sleepTime - wakeTime) / 6e4;
+        return totalMins - calcSleepHours(sleepTime,wakeTime)*60 
+    } 
+
     useEffect(() => {
         const initAndLoadData = async () => {
             try {
@@ -365,8 +374,10 @@ export default function SleepDisplay(){
                                             <Text style={styles.cardBody}>{new Date(log.sleepTime).toLocaleTimeString()}</Text>
                                             <Text style={styles.cardSmall}>{new Date(log.sleepTime).toLocaleDateString()}</Text>
                                         </View>
-                                        <View>
+                                        <View style={{alignItems:'center'}}>
                                             <FontAwesome6 name="arrow-right" size={24} color="black" />
+                                            <Text style={styles.cardSmall}>{calcSleepHours(log.sleepTime,log.wakeTime)}hrs</Text>
+                                            <Text style={styles.cardSmall}>{calcSleepMins(log.sleepTime,log.wakeTime)}mins</Text>
                                         </View>
                                         <View style={styles.col}>
                                             <Text style={styles.cardTitle}>Wake time</Text>
