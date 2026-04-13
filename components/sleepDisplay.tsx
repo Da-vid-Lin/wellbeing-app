@@ -25,18 +25,6 @@ export default function SleepDisplay(){
     const [newHoursSleepGoal, setNewHoursSleepGoal] = useState('');
     const [editGoals, setEditGoals] = useState(false);
 
-    //const [sleepTimeGoal, setSleepTimeGoal] = useState<Date | null>(null);
-    //const [wakeTimeGoal, setWakeTimeGoal] = useState<Date | null>(null);
-    //const [timeThreshold, setTimeTheshold] = useState<number | null>(null);
-
-    //const [sleepTimeGoalText, setSleepTimeGoalText] = useState('');
-    // [wakeTimeGoalText, setWakeTimeGoalText] = useState('');
-    //const [timeThresholdText, setTimeThresholdText] = useState('');
-
-    //const [newSleepTime, setNewSleepTime] = useState<Date | null>(null);
-    //const [newWakeTime, setNewWakeTime] =  useState<Date | null>(null);
-    //const [newThreshold, setNewThreshold] = useState<number | null>(null);
-
     const loadSleepLogs = async () => {
         const allSleepLogs = (await getAllSleepLogs(db) as SleepLogType[]);
         setSleepLogs(allSleepLogs);
@@ -134,55 +122,6 @@ export default function SleepDisplay(){
         });
     }
 
-    /*
-    function openSleepTimePicker(){
-        DateTimePickerAndroid.open({
-            value: newSleepTime ? newSleepTime : new Date(),
-            mode:'time',
-            is24Hour: true,
-            onChange: (timeEvent, selectedTime) => {
-                if (timeEvent.type === 'set' && selectedTime){
-                    setNewSleepTime(selectedTime);
-                }
-            }
-        })
-    }
-
-    function openWakeTimePicker(){
-        DateTimePickerAndroid.open({
-            value: newWakeTime ? newWakeTime : new Date(),
-            mode:'time',
-            is24Hour: true,
-            onChange: (timeEvent, selectedTime) => {
-                if (timeEvent.type === 'set' && selectedTime){
-                    setNewWakeTime(selectedTime);
-                }
-            }
-        })
-    }
-    */
-
-
-    /*
-    const handleSaveGoals = () => {
-        if (!newSleepTime){
-            Alert.alert("Enter a sleep time goal");
-            return;
-        }
-        if (!newWakeTime){
-            Alert.alert("Enter a wake time goal");
-            return;
-        }
-
-        setSleepTimeGoal(newSleepTime);
-        setWakeTimeGoal(newWakeTime);
-
-        setSleepTimeGoalText(newSleepTime.toLocaleTimeString());
-        setWakeTimeGoalText(newWakeTime.toLocaleTimeString());
-
-        setEditGoals(false);
-    }*/
-
     const handleSaveHourGoal = () => {
         if (!Number.isInteger(parseInt(newHoursSleepGoal))){
             Alert.alert("Enter a whole number of hours");
@@ -199,26 +138,6 @@ export default function SleepDisplay(){
         setHoursSleepGoal(parseInt(newHoursSleepGoal));
         setEditGoals(false);
     }
-
-    /*
-    const sleepGoalMet = (sleepTime : number, wakeTime: number) => {
-        var sleepHours = new Date(sleepTime).getHours();
-        var sleepMins = new Date(sleepTime).getMinutes();
-        var wakeHours = new Date(wakeTime).getHours();
-        var wakeMins = new Date(wakeTime).getMinutes();
-
-        if (!sleepTimeGoal || !wakeTimeGoal){
-            return false;
-        }
-
-        if (sleepHours === sleepTimeGoal.getHours() && wakeHours === wakeTimeGoal.getHours()){
-            if (sleepMins === sleepTimeGoal.getMinutes() && wakeMins === wakeTimeGoal.getMinutes()){
-                return true;
-            }
-        }
-        return false;
-    }
-    */
 
     const calcSleepHours = (sleepTime:number, wakeTime: number) => {
         return Math.floor(Math.abs(sleepTime - wakeTime) / 36e5)
@@ -269,50 +188,6 @@ export default function SleepDisplay(){
                     )}
                 </View>
 
-                {/** 
-                <View style={styles.row}>
-                        <View>
-                            <Text style={styles.label}>Sleep Time</Text>
-                            {editGoals ? (
-                                <Pressable
-                                    style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
-                                    onPress={openSleepTimePicker}>
-                                    <Text style={styles.timePickerText}>{newSleepTime ? newSleepTime.toLocaleTimeString() : 'Select'}</Text>
-                                </Pressable>
-                            ):(
-                                <Text style={{textAlign:'center'}}>{sleepTimeGoalText ? (sleepTimeGoalText):("None Set")}</Text>
-                            )}
-                            
-                        </View>
-                        <View>
-                            <Text style={styles.label}>Wake Time</Text>
-                            {editGoals ? (
-                                <Pressable
-                                    style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
-                                    onPress={openWakeTimePicker}>
-                                    <Text style={styles.timePickerText}>{newWakeTime ? newWakeTime.toLocaleTimeString() : 'Select'}</Text>
-                                </Pressable>
-                            ): (
-                                <Text style={{textAlign:'center'}}>{wakeTimeGoal ? (wakeTimeGoalText):("None Set")}</Text>
-                            )}
-                            
-                        </View>
-                        <View>
-                            
-                            <Text style={styles.label}>Threshold (mins)</Text>
-                            {editGoals ? (
-                                <TextInput
-                                placeholder={timeThresholdText}
-                                onChangeText={setTimeThresholdText}
-                                style={styles.input}
-                                ></TextInput>
-                            ):(
-                                <Text>{timeThresholdText ? (timeThresholdText) : ("None Set")}</Text>
-                            )}
-                            
-                        </View>
-                </View>
-                */}
                 <View>
                     {editGoals ? (
                         <View style={styles.btnRow}>
