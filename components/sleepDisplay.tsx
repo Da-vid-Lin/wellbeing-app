@@ -2,10 +2,11 @@ import {View, Text, StyleSheet, TextInput, ScrollView, Pressable, Alert} from 'r
 import { useEffect, useState } from 'react';
 import AddButton from './TaskButton';
 import {useSleepForm} from '../context/sleepContext';
-import { getSleepLog, getAllSleepLogs, updateSleepLog } from '@/services/SleepService';
+import { getSleepLog, getAllSleepLogs, updateSleepLog, deleteSleepLog } from '@/services/SleepService';
 import { useSQLiteContext } from 'expo-sqlite';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { formatDateTime, timestampToDate } from '@/utils/formatTime';
+import { deleteTask } from '@/services/TaskService';
 
 type SleepLogType = {
     id: number;
@@ -63,6 +64,16 @@ export default function SleepDisplay(){
         setEditingWakeTime(null);
 
         await loadSleepLogs();
+        
+    }
+
+    const handleDeleteLog = async (id: number) => {
+        try{
+            await deleteSleepLog(db, id)
+            await loadSleepLogs();
+        } catch (err){
+            Alert.alert('Error deleting');
+        }
         
     }
 
@@ -193,7 +204,8 @@ export default function SleepDisplay(){
                                         <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={() => startEditLog(log)}>
                                             <Text style={styles.btnText}>Edit</Text>
                                         </Pressable>
-                                        <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]}>
+                                        <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
+                                            onPress={() => handleDeleteLog(log.id)}>
                                             <Text style={styles.btnText}>Delete</Text>
                                         </Pressable>
                                     </View>
