@@ -229,6 +229,10 @@ export default function SleepDisplay(){
         return totalMins - calcSleepHours(sleepTime,wakeTime)*60 
     } 
 
+    const sleepGoalMet = (sleepTime:number, wakeTime:number) => {
+        return calcSleepHours(sleepTime,wakeTime) >= hoursSleepGoal;
+    }
+
     useEffect(() => {
         const initAndLoadData = async () => {
             try {
@@ -365,9 +369,17 @@ export default function SleepDisplay(){
                                     </>
                                 ):(
                                     <>
-                                    {/*sleepGoalMet(log.sleepTime,log.wakeTime) && (
-                                        <Text style={{fontWeight:'bold',textAlign:'center'}}>Goal Met!</Text>
-                                    )*/}
+                                    {sleepGoalMet(log.sleepTime,log.wakeTime) && (
+                                        <>
+                                        <View style={styles.row}>
+                                            <Text>
+                                                <FontAwesome6 name="calendar-check" size={18} color="black" />
+                                                <Text style={styles.cardTitle}> Goal Met!</Text>
+                                            </Text>
+                                        </View>
+                                        
+                                        </>
+                                    )}
                                     <View style={styles.row}>
                                         <View style={styles.col}>
                                             <Text style={styles.cardTitle}>Sleep time</Text>
