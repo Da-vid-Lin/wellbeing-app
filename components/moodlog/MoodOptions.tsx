@@ -62,6 +62,19 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
 
         initAndLoadData();
     }, [db]);
+
+    var height = 400;
+    if (horizontal){
+        height = 100
+    }
+    const moodStyle = StyleSheet.create({
+    Container: {
+        paddingLeft: 30,
+        rowGap: 5,
+        flex: 1,
+        minHeight: height,
+    },
+})
     
     return(
         <SafeAreaView style={moodStyle.Container}>
@@ -72,7 +85,7 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
                 <Text style={horizontalStyle.emptyText}>Error</Text>
                 ) : (
                 moods.map((mood) => (
-                        <TouchableOpacity key={mood.id} style={verticalStyle.card} onPress={() => selectMood(mood)}>
+                        <TouchableOpacity key={mood.id} onPress={() => selectMood(mood)}>
                             <HomeMoodButton mood={mood.name} width={75}/>
                         </TouchableOpacity>
                 ))
@@ -96,21 +109,15 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
 
         
     )
+
 }
 
-const moodStyle = StyleSheet.create({
-    Container: {
-        paddingLeft: 30,
-        rowGap: 10,
-        flex: 1,
-        minHeight: 600,
-    },
-})
+
 
 
 const verticalStyle = StyleSheet.create({
     section: {
-    marginBottom: 16,
+        height: 300
   },
 
     emptyText: {
@@ -126,7 +133,6 @@ const verticalStyle = StyleSheet.create({
   },
 
   card: {
-    padding: 16,
     borderRadius: 8,
     marginBottom: 8,
   },
@@ -135,7 +141,7 @@ const verticalStyle = StyleSheet.create({
 
 const horizontalStyle = StyleSheet.create({
     section: {
-    marginBottom: 16,
+    height: 200,
   },
 
     emptyText: {
@@ -144,20 +150,6 @@ const horizontalStyle = StyleSheet.create({
     opacity: 0.6,
   },
 
-    label: {
-    fontSize: 16,
-    color: '#080808',
-    fontWeight: '600',
-  },
-
-  card: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 8,
-    marginBottom: 8,
-    borderLeftWidth: 4,
-    borderLeftColor: '#69BCFF',
-  },
 })
 
 

@@ -4,11 +4,19 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, TextInput, TouchableOpacity,} from 'react-native';
 import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, getMoodIDByName} from '../../services/MoodService';
-import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../../services/TaskService';
+import { createMoodLog, getAllMoodLogs, getAllMoods, getMoodIDByName} from '../../services/MoodService';
 import MoodOptions from "./MoodOptions";
+import AddButton from "../../components/TaskButton";
+import { Href, useRouter } from 'expo-router';
 
-export default function AddEntryComponent(){
+
+
+type MoodType = {
+id: number;
+name: string;
+}; 
+
+export default function AddEntryComponent({selectMood}:{selectMood: MoodType | null}){
     type MoodLogType = {
     id: number;
     moodId: number;
@@ -16,26 +24,20 @@ export default function AddEntryComponent(){
     createdAt: number;
     };
 
-    type MoodType = {
-        id: number;
-        name: string;
-        createdAt: number;
-    };  
-    const [moodInput, setMoodInput] = useState('');
+    const router = useRouter();
     const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
-    const [moods, setMoods] = useState<MoodType[]>([]);
+    const [moods, setMoods] = useState<MoodType[]>([]);  
+    const [moodLogInput, setMoodLogInput] = useState('');
+    
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [moodLogInput, setMoodLogInput] = useState('');
     
 
     const db = useSQLiteContext();
 
     const loadAllData = async () => {
-        const allMoods = (await getAllMoods(db)) as MoodType[];
         const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
     
-        setMoods(allMoods);
         setMoodLogs(allMoodLogs);
     };
 
@@ -54,59 +56,32 @@ export default function AddEntryComponent(){
         initAndLoadData();
     }, [db]);
 
-      // Run on add mood button, validates input and calls database
-      const handleAddMood = async () => {
-        if (!moodInput.trim()) {
-          Alert.alert('Please enter a mood name');
-          return;
-        }
-    
-        try {
-          await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
-          await loadAllData();
-          setMoodInput('');
-          setError(null);
-        } catch (err) {
-          setError(err instanceof Error ? err.message : 'Failed to add mood');
-        }
-      };
 
     // Run on add mood log button, valdiates mood and calls database
-      const handleAddMoodLog = async () => {
-        if (!moodLogInput.trim()) {
-          Alert.alert('Please enter a mood name');
-          return;
-        }
-    
-        try {
-          const moodResult = await getMoodIDByName(db, moodLogInput.trim());
-          if (!moodResult) {
-            Alert.alert('Mood does not exist, add it first');
-            return;
-          }
-    
-          await createMoodLog(db, moodResult.id);
-          await loadAllData();
-          setMoodLogInput('');
-          setError(null);
-        } catch (err) {
-          setError(err instanceof Error ? err.message : 'Failed to add mood');
-        }
+    const handleAddMoodLog = async () => {
+      if (selectMood===null) {
+        Alert.alert('Please choose a mood');
+        return;
       }
+
+      try {
+        const moodResult = await getMoodIDByName(db, selectMood.name);
+        await createMoodLog(db, moodResult.id);
+        await loadAllData();
+        Alert.alert('Mood added');
+        console.log(selectMood.name+" mood added");
+        setMoodLogInput('');
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to add mood');
+      }
+    }
     
     return(
         <SafeAreaView style={moodStyle.Container}>
             <View style={styles.section}>
-            <TextInput
-                style={styles.input}
-                placeholder="Enter mood name (e.g., Happy, Sad, Anxious)"
-                value={moodInput}
-                onChangeText={setMoodInput}
-                placeholderTextColor="#999"
-            />
             <TouchableOpacity
-                style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
-                onPress={handleAddMood}>
+                style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]} onPress={async () => {await handleAddMoodLog(); router.push(".././mood");}}>
                 <Text style={styles.buttonText}>Add Mood</Text>
             </TouchableOpacity>
             </View>
