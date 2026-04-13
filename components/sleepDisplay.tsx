@@ -79,9 +79,9 @@ export default function SleepDisplay(){
     }
 
     // Allows user to select start date then time which is stored as a unix time stamp
-    function openStartPicker() {
+    function openStartPicker(sleepTime:number) {
         DateTimePickerAndroid.open({
-            value: editingSleepTime ? timestampToDate(editingSleepTime) : new Date(),
+            value: editingSleepTime ? timestampToDate(editingSleepTime) : new Date(sleepTime),
             mode: 'date',
             onChange: (event, date) => {
                 if (event.type === 'set' && date) {
@@ -101,9 +101,9 @@ export default function SleepDisplay(){
     }
         
     // Allows user to select end date then time which is stored as a unix time stamp
-    function openEndPicker() {
+    function openEndPicker(wakeTime:number) {
         DateTimePickerAndroid.open({
-            value: editingWakeTime ? timestampToDate(editingWakeTime) : new Date(),
+            value: editingWakeTime ? timestampToDate(editingWakeTime) : new Date(wakeTime),
             mode: 'date',
             onChange: (event, date) => {
                 if (event.type === 'set' && date) {
@@ -223,15 +223,17 @@ export default function SleepDisplay(){
                                     <Text style={styles.label}>Sleep Time</Text>
                                     <Pressable
                                         style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
-                                        onPress={openStartPicker}>
-                                    <Text style={styles.timePickerText}>{editingSleepTime ? formatDateTime(editingSleepTime) : 'Select date & time'}</Text>
+                                        onPress={() => openStartPicker(log.sleepTime)}>
+                                    <Text style={styles.timePickerText}>{editingSleepTime ? formatDateTime(editingSleepTime) : new Date(log.sleepTime).toLocaleString()}</Text>
                                     </Pressable>
+
                                     <Text style={styles.label}>Wake Time</Text>
                                     <Pressable
                                         style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
-                                        onPress={openEndPicker}>
-                                        <Text style={styles.timePickerText}>{editingWakeTime ? formatDateTime(editingWakeTime) : 'Select date & time'}</Text>
+                                        onPress={() => openEndPicker(log.wakeTime)}>
+                                        <Text style={styles.timePickerText}>{editingWakeTime ? formatDateTime(editingWakeTime) : new Date(log.wakeTime).toLocaleString()}</Text>
                                     </Pressable>
+
                                     <View style={styles.btnRow}>
                                         <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={handleSaveLogEdit}>
                                             <Text style={styles.btnText}>Save</Text>
