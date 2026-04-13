@@ -34,17 +34,24 @@ export async function getTasksByCompletion(db: Database, marked: boolean) {
 }
 
 export async function searchTasks(db: Database, keyword: string, status: "all"|"completed"|"incompleted" = "all") {
-    const trimmedKeyword = keyword.trim(); 
+    const trimmedKeyword = (keyword ?? '').trim();
     const search = `%${trimmedKeyword}%`;
+
+    if (trimmedKeyword === '' && status === "all") {
+        return getAllTasks(db);
+    }
+
+    if (trimmedKeyword === '' && status !== "all") {
+        return getTasksByCompletion(db, status === "completed");
+    }
 
     if (status === "all") {
         return db.getAllAsync(
             `SELECT * FROM task
-             WHERE (? = '')
-                OR name LIKE ?
-                OR description LIKE ?
+             WHERE name LIKE ?
+                OR COALESCE(description, '') LIKE ?
              ORDER BY createdAt DESC`,
-            [trimmedKeyword, search, search]
+            [search, search]
         );
     }
 
@@ -54,12 +61,11 @@ export async function searchTasks(db: Database, keyword: string, status: "all"|"
         `SELECT * FROM task
          WHERE marked = ?
            AND (
-                (? = '')
-                OR name LIKE ?
-                OR description LIKE ?
+                name LIKE ?
+                OR COALESCE(description, '') LIKE ?
            )
          ORDER BY createdAt DESC`,
-        [markedValue, trimmedKeyword, search, search]
+        [markedValue, search, search]
     );
 }
 
