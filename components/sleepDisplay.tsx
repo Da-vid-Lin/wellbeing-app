@@ -35,12 +35,16 @@ export default function SleepDisplay(){
     }
 
     const handleSaveLogEdit = async () => {
-        if (editingLogId === null || !editingSleepTime){
-            Alert.alert('Enter Sleep time');
+        if (editingLogId === null || !editingSleepTime && !editingWakeTime){
+            Alert.alert('No times entered.');
+            return;
+        }
+        if (!editingSleepTime){
+            Alert.alert('No sleep time entered.');
             return;
         }
         if (!editingWakeTime){
-            Alert.alert('Enter Wake time');
+            Alert.alert('No wake time entered.');
             return;
         }
         if (editingSleepTime >= editingWakeTime){
@@ -55,6 +59,11 @@ export default function SleepDisplay(){
 
         if (editingWakeTime >= Date.now()){
             Alert.alert('Wake time cannot be in the future.');
+            return;
+        }
+
+        if(calcSleepHours(editingSleepTime,editingWakeTime) >= 24){
+            Alert.alert('Time asleep cannot be longer than 24 hours.');
             return;
         }
 
@@ -96,6 +105,9 @@ export default function SleepDisplay(){
                         },
                     });
                 }
+                else{
+                    setEditingSleepTime(sleepTime);
+                }
             },
         });
     }
@@ -117,6 +129,9 @@ export default function SleepDisplay(){
                             }
                         },
                     });
+                }
+                else{
+                    setEditingWakeTime(wakeTime);
                 }
             },
         });

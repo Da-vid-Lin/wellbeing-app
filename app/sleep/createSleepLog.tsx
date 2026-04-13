@@ -15,79 +15,93 @@ export default function CreateSleepLogScreen(){
 
 
      // Allows user to select start date then time which is stored as a unix time stamp
-        function openStartPicker() {
-            DateTimePickerAndroid.open({
-                value: start ? timestampToDate(start) : new Date(),
-                mode: 'date',
-                onChange: (event, date) => {
-                    if (event.type === 'set' && date) {
-                        DateTimePickerAndroid.open({
-                            value: date,
-                            mode: 'time',
-                            is24Hour: true,
-                            onChange: (timeEvent, finalDate) => {
-                                if (timeEvent.type === 'set' && finalDate) {
-                                    setStart(finalDate.getTime());
-                                }
-                            },
-                        });
-                    }
-                },
-            });
-        }
+    function openStartPicker() {
+        DateTimePickerAndroid.open({
+            value: start ? timestampToDate(start) : new Date(),
+            mode: 'date',
+            onChange: (event, date) => {
+                if (event.type === 'set' && date) {
+                    DateTimePickerAndroid.open({
+                        value: date,
+                        mode: 'time',
+                        is24Hour: true,
+                        onChange: (timeEvent, finalDate) => {
+                            if (timeEvent.type === 'set' && finalDate) {
+                                setStart(finalDate.getTime());
+                            }
+                        },
+                    });
+                }
+            },
+        });
+    }
     
-        // Allows user to select end date then time which is stored as a unix time stamp
-        function openEndPicker() {
-            DateTimePickerAndroid.open({
-                value: end ? timestampToDate(end) : new Date(),
-                mode: 'date',
-                onChange: (event, date) => {
-                    if (event.type === 'set' && date) {
-                        DateTimePickerAndroid.open({
-                            value: date,
-                            mode: 'time',
-                            is24Hour: true,
-                            onChange: (timeEvent, finalDate) => {
-                                if (timeEvent.type === 'set' && finalDate) {
-                                    setEnd(finalDate.getTime());
-                                }
-                            },
-                        });
-                    }
-                },
-            });
+    // Allows user to select end date then time which is stored as a unix time stamp
+    function openEndPicker() {
+        DateTimePickerAndroid.open({
+            value: end ? timestampToDate(end) : new Date(),
+            mode: 'date',
+            onChange: (event, date) => {
+                if (event.type === 'set' && date) {
+                    DateTimePickerAndroid.open({
+                        value: date,
+                        mode: 'time',
+                        is24Hour: true,
+                        onChange: (timeEvent, finalDate) => {
+                            if (timeEvent.type === 'set' && finalDate) {
+                                setEnd(finalDate.getTime());
+                            }
+                        },
+                    });
+                }
+            },
+        });
+    }
+
+    const calcSleepHours = (sleepTime:number, wakeTime: number) => {
+        return Math.floor(Math.abs(sleepTime - wakeTime) / 36e5)
+    } 
+
+    // Validation checks before creating a routine
+    async function handleCreate() {
+        if (!start && !end){
+            Alert.alert('No times entered.')
+            return;
         }
 
-        // Validation checks before creating a routine
-        async function handleCreate() {
-                if (!start) {
-                    Alert.alert('Validation', 'Please select a start time.');
-                    return;
-                }
+        if (!start) {
+            Alert.alert('No sleep time entered.');
+            return;
+        }
         
-                if (!end) {
-                    Alert.alert('Validation', 'Please select an end time.');
-                    return;
-                }
+        if (!end) {
+            Alert.alert('No wake time entered.');
+            return;
+        }
 
-                if (start >= end){
-                    Alert.alert('Validation', 'Sleep time must not be later than wake time.');
-                    return;
-                }
+        if (start >= end){
+            Alert.alert('Sleep time must not be later than wake time.');
+            return;
+        }
             
-                if (start >= Date.now()){
-                    Alert.alert('Validation', 'Sleep time cannot be in the future.');
-                    return;
-                }
+        if (start >= Date.now()){
+            Alert.alert('Sleep time cannot be in the future.');
+            return;
+        }
 
-                if (end >= Date.now()){
-                    Alert.alert('Validation', 'Wake time cannot be in the future.');
-                    return;
-                }
+        if (end >= Date.now()){
+            Alert.alert('Wake time cannot be in the future.');
+            return;
+        }
 
-                await createSleepLog(db, start, end)
-                router.replace('/(tabs)/sleep');
-            }
+        if (calcSleepHours(start,end) >= 24){
+            Alert.alert('Time asleep cannot be longer than 24 hours.')
+            return;
+        }
+
+        await createSleepLog(db, start, end)
+        router.replace('/(tabs)/sleep');
+    }
 
     return(
         <>
