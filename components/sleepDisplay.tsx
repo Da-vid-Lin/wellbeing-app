@@ -21,18 +21,20 @@ export default function SleepDisplay(){
     const [editingSleepTime, setEditingSleepTime] = useState<number | null>(null);
     const [editingWakeTime, setEditingWakeTime] = useState<number | null>(null);
 
-    const [sleepTimeGoal, setSleepTimeGoal] = useState<Date | null>(null);
-    const [wakeTimeGoal, setWakeTimeGoal] = useState<Date | null>(null);
-    //const [timeThreshold, setTimeTheshold] = useState<number | null>(null);
-
+    const [hoursSleepGoal, setHoursSleepGoal] = useState(8);
+    const [newHoursSleepGoal, setNewHoursSleepGoal] = useState('');
     const [editGoals, setEditGoals] = useState(false);
 
-    const [sleepTimeGoalText, setSleepTimeGoalText] = useState('');
-    const [wakeTimeGoalText, setWakeTimeGoalText] = useState('');
+    //const [sleepTimeGoal, setSleepTimeGoal] = useState<Date | null>(null);
+    //const [wakeTimeGoal, setWakeTimeGoal] = useState<Date | null>(null);
+    //const [timeThreshold, setTimeTheshold] = useState<number | null>(null);
+
+    //const [sleepTimeGoalText, setSleepTimeGoalText] = useState('');
+    // [wakeTimeGoalText, setWakeTimeGoalText] = useState('');
     //const [timeThresholdText, setTimeThresholdText] = useState('');
 
-    const [newSleepTime, setNewSleepTime] = useState<Date | null>(null);
-    const [newWakeTime, setNewWakeTime] =  useState<Date | null>(null);
+    //const [newSleepTime, setNewSleepTime] = useState<Date | null>(null);
+    //const [newWakeTime, setNewWakeTime] =  useState<Date | null>(null);
     //const [newThreshold, setNewThreshold] = useState<number | null>(null);
 
     const loadSleepLogs = async () => {
@@ -132,6 +134,7 @@ export default function SleepDisplay(){
         });
     }
 
+    /*
     function openSleepTimePicker(){
         DateTimePickerAndroid.open({
             value: newSleepTime ? newSleepTime : new Date(),
@@ -157,8 +160,10 @@ export default function SleepDisplay(){
             }
         })
     }
+    */
 
 
+    /*
     const handleSaveGoals = () => {
         if (!newSleepTime){
             Alert.alert("Enter a sleep time goal");
@@ -176,8 +181,26 @@ export default function SleepDisplay(){
         setWakeTimeGoalText(newWakeTime.toLocaleTimeString());
 
         setEditGoals(false);
+    }*/
+
+    const handleSaveHourGoal = () => {
+        if (!Number.isInteger(parseInt(newHoursSleepGoal))){
+            Alert.alert("Enter a whole number of hours");
+            return;
+        }
+        if (parseInt(newHoursSleepGoal) <= 0){
+            Alert.alert("Enter a number greater than zero");
+            return;
+        }
+        if (parseInt(newHoursSleepGoal) >= 24){
+            Alert.alert("Enter a number less than 24 hours");
+            return;
+        }
+        setHoursSleepGoal(parseInt(newHoursSleepGoal));
+        setEditGoals(false);
     }
 
+    /*
     const sleepGoalMet = (sleepTime : number, wakeTime: number) => {
         var sleepHours = new Date(sleepTime).getHours();
         var sleepMins = new Date(sleepTime).getMinutes();
@@ -195,7 +218,7 @@ export default function SleepDisplay(){
         }
         return false;
     }
-
+    */
 
     useEffect(() => {
         const initAndLoadData = async () => {
@@ -216,6 +239,24 @@ export default function SleepDisplay(){
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>Sleep Goal</Text>
                 </View>
+
+                <View style={styles.row}>
+                    {editGoals ? (
+                        <>
+                        <Text style={styles.label}>Set Sleep Goal Hours:</Text>
+                        <TextInput
+                                placeholder={hoursSleepGoal.toString()}
+                                onChangeText={setNewHoursSleepGoal}
+                                style={styles.input}
+                                keyboardType='numeric'
+                        ></TextInput>
+                        </>
+                    ):(
+                        <Text style={styles.cardTitle}>Aim to sleep <Text style={styles.cardEmphasis}>{hoursSleepGoal} hours</Text>!</Text>
+                    )}
+                </View>
+
+                {/** 
                 <View style={styles.row}>
                         <View>
                             <Text style={styles.label}>Sleep Time</Text>
@@ -243,7 +284,7 @@ export default function SleepDisplay(){
                             )}
                             
                         </View>
-                        {/*<View>
+                        <View>
                             
                             <Text style={styles.label}>Threshold (mins)</Text>
                             {editGoals ? (
@@ -256,26 +297,26 @@ export default function SleepDisplay(){
                                 <Text>{timeThresholdText ? (timeThresholdText) : ("None Set")}</Text>
                             )}
                             
-                        </View>*/}
-                    </View>
-                    <View>
-                        {editGoals ? (
-                            <View style={styles.btnRow}>
-                                <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={handleSaveGoals}>
-                                    <Text style={styles.btnText}>Save</Text>
-                                </Pressable>
-                                <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
-                                        onPress={() => setEditGoals(false)}>
-                                    <Text style={styles.btnText}>Cancel</Text>
-                                </Pressable>
-                            </View>
-                        ):(
-                            <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={()=>setEditGoals(true)}>
-                                <Text style={styles.btnText}>Update Goals</Text>
+                        </View>
+                </View>
+                */}
+                <View>
+                    {editGoals ? (
+                        <View style={styles.btnRow}>
+                            <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={handleSaveHourGoal}>
+                                <Text style={styles.btnText}>Save</Text>
                             </Pressable>
-                        )}
-                        
-                    </View>
+                            <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
+                                    onPress={() => setEditGoals(false)}>
+                                <Text style={styles.btnText}>Cancel</Text>
+                            </Pressable>
+                        </View>
+                    ):(
+                        <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={()=>setEditGoals(true)}>
+                            <Text style={styles.btnText}>Update Goal</Text>
+                        </Pressable>
+                    )} 
+                </View>
             </View>
             <View style={styles.section}>
                 <View style={styles.sectionHeader}>
@@ -315,9 +356,9 @@ export default function SleepDisplay(){
                                     </>
                                 ):(
                                     <>
-                                    {sleepGoalMet(log.sleepTime,log.wakeTime) && (
+                                    {/*sleepGoalMet(log.sleepTime,log.wakeTime) && (
                                         <Text style={{fontWeight:'bold',textAlign:'center'}}>Goal Met!</Text>
-                                    )}
+                                    )*/}
                                     <View style={styles.row}>
                                         <View style={styles.col}>
                                             <Text style={styles.cardTitle}>Sleep time</Text>
@@ -373,7 +414,7 @@ const styles = StyleSheet.create({
         elevation: 2,
     },
     sectionTitle: {
-        fontSize: 18,
+        fontSize: 21,
         fontWeight: '700',
         color: '#1B5E8B',
     },
@@ -409,12 +450,17 @@ const styles = StyleSheet.create({
         fontWeight:'500',
         opacity: 0.5,
     },
+    cardEmphasis:{
+      color:'#2373a8',
+      fontWeight:'800',
+      fontStyle:'italic',
+    },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-around',
         paddingVertical: 10,
-        paddingHorizontal: 8,
+        paddingHorizontal: 10,
         borderBottomWidth: 1,
         borderBottomColor: '#E8EEF3',
     },
@@ -433,10 +479,12 @@ const styles = StyleSheet.create({
         textAlign:'center',
     },
     input: {
+        flex: 1,
         backgroundColor: '#FFFFFF',
         borderRadius: 10,
         paddingHorizontal: 14,
-        paddingVertical: 12,
+        paddingVertical: 10,
+        marginHorizontal:5,
         fontSize: 15,
         color: '#1A2B3C',
         borderWidth: 1,
