@@ -1,7 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 
 export async function initializeDatabase(): Promise<void> {
-    const db = await SQLite.openDatabaseAsync('app.db',{useNewConnection:true});
+    const db = await SQLite.openDatabaseAsync('app.db', { useNewConnection: true });
 
     await db.execAsync(`CREATE TABLE IF NOT EXISTS mood (
         id INTEGER PRIMARY KEY NOT NULL,
