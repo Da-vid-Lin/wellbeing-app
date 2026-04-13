@@ -320,17 +320,17 @@ export default function SleepDisplay(){
                                     )}
                                     <View style={styles.row}>
                                         <View style={styles.col}>
-                                            <Text style={styles.label}>Sleep time</Text>
-                                            <Text>{new Date(log.sleepTime).toLocaleTimeString()}</Text>
-                                            <Text>{new Date(log.sleepTime).toLocaleDateString()}</Text>
+                                            <Text style={styles.cardTitle}>Sleep time</Text>
+                                            <Text style={styles.cardBody}>{new Date(log.sleepTime).toLocaleTimeString()}</Text>
+                                            <Text style={styles.cardSmall}>{new Date(log.sleepTime).toLocaleDateString()}</Text>
                                         </View>
                                         <View>
                                             <FontAwesome6 name="arrow-right" size={24} color="black" />
                                         </View>
                                         <View style={styles.col}>
-                                            <Text style={styles.label}>Wake time</Text>
-                                            <Text>{new Date(log.wakeTime).toLocaleTimeString()}</Text>
-                                            <Text>{new Date(log.wakeTime).toLocaleDateString()}</Text>
+                                            <Text style={styles.cardTitle}>Wake time</Text>
+                                            <Text style={styles.cardBody}>{new Date(log.wakeTime).toLocaleTimeString()}</Text>
+                                            <Text style={styles.cardSmall}>{new Date(log.wakeTime).toLocaleDateString()}</Text>
                                         </View>
                                     </View>
                                     
@@ -391,6 +391,24 @@ const styles = StyleSheet.create({
         borderLeftWidth: 4,
         borderLeftColor: '#2b4560',
     },
+    cardTitle:{
+        fontWeight:'600',
+        fontSize: 18,
+        color: '#1A2B3C',
+        textAlign:'center',
+    },
+    cardBody:{
+        fontWeight:'500',
+        fontSize: 15,
+        color: '#1A2B3C',
+        textAlign:'center',
+    },
+    cardSmall:{
+        fontSize: 14,
+        fontStyle: 'italic',
+        fontWeight:'500',
+        opacity: 0.5,
+    },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -407,8 +425,8 @@ const styles = StyleSheet.create({
     },
     // Labels and inputs
     label: {
-        fontSize: 14,
-        fontWeight: '600',
+        fontSize: 18,
+        fontWeight: '700',
         color: '#1A2B3C',
         marginBottom: 6,
         marginTop: 12,
@@ -423,6 +441,7 @@ const styles = StyleSheet.create({
         color: '#1A2B3C',
         borderWidth: 1,
         borderColor: '#D0DDE8',
+        textAlign:'center',
     },
     emptyText: {  
         fontSize: 14,
@@ -462,6 +481,9 @@ const styles = StyleSheet.create({
     timePickerText: {
         fontSize: 15,
         color: '#1A2B3C',
+        textAlign:'center',
+        fontStyle:'italic',
+        opacity:0.8,
     },
 
 })

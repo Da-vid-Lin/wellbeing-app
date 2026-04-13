@@ -140,11 +140,12 @@ const styles = StyleSheet.create({
 
     // Labels and inputs
     label: {
-        fontSize: 14,
-        fontWeight: '600',
+        fontSize: 18,
+        fontWeight: '700',
         color: '#1A2B3C',
         marginBottom: 6,
         marginTop: 12,
+        textAlign:'center',
     },
     input: {
         backgroundColor: '#FFFFFF',
@@ -176,6 +177,9 @@ const styles = StyleSheet.create({
     timePickerText: {
         fontSize: 15,
         color: '#1A2B3C',
+        textAlign:'center',
+        fontStyle:'italic',
+        opacity:0.8,
     },
 
     // Buttons
