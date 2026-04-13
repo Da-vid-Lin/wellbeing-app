@@ -3,17 +3,16 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import {
     ActivityIndicator,
     Alert,
+    Pressable,
     ScrollView,
     StyleSheet,
     Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
 import * as SQLite from 'expo-sqlite';
 
 import {
-    createTask,
     deleteTask,
     getAllTasks,
     getTask,
@@ -81,46 +80,9 @@ export default function TasksScreen() {
     );
 
     const handleAddTask = async () => {
-        if (!db) {
-            return;
-        }
-
-        if (!taskName.trim()) {
-            Alert.alert('Task name required', 'Enter a task name before saving.');
-            return;
-        }
-
-        const parsedCompletionDate = completionDateInput.trim()
-            ? Number(completionDateInput)
-            : undefined;
-
-        if (
-            completionDateInput.trim() &&
-            (Number.isNaN(parsedCompletionDate) || parsedCompletionDate === undefined)
-        ) {
-            Alert.alert('Invalid completion date', 'Use a numeric timestamp or leave it blank.');
-            return;
-        }
-
-        try {
-            setSaving(true);
-            await createTask(
-                db,
-                taskName.trim(),
-                taskDescription.trim() || undefined,
-                parsedCompletionDate,
-                false
-            );
-            setTaskName('');
-            setTaskDescription('');
-            setCompletionDateInput('');
-            setError(null);
-            await loadTasks(db);
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to create task');
-        } finally {
-            setSaving(false);
-        }
+        router.push({
+            pathname: '/(tabs)/Tasks/createTasks',
+        });
     };
 
     const handleToggleMarked = async (task: TaskRow) => {
@@ -129,7 +91,9 @@ export default function TasksScreen() {
         }
 
         try {
-            await markTask(db, task.id, !Boolean(task.marked));
+            const completionDate = !Boolean(task.marked) ? Number(new Date()) : 0;
+
+            await markTask(db, task.id ,!Boolean(task.marked), completionDate);
             await loadTasks(db);
             if (lookupTask?.id === task.id) {
                 const refreshedTask = (await getTask(db, task.id)) as TaskRow | null;
@@ -145,22 +109,6 @@ export default function TasksScreen() {
             pathname: '/(tabs)/Tasks/editTasks',
             params: { id: String(task.id) },
         });
-    };
-
-    const handleDeleteTask = async (id: number) => {
-        if (!db) {
-            return;
-        }
-
-        try {
-            await deleteTask(db, id);
-            await loadTasks(db);
-            if (lookupTask?.id === id) {
-                setLookupTask(null);
-            }
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to delete task');
-        }
     };
 
     const handleLookupTask = async () => {
@@ -197,9 +145,16 @@ export default function TasksScreen() {
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <Text style={styles.title}>Task Backend Test</Text>
-            <Text style={styles.subtitle}>Create, read, toggle, and delete tasks from `TaskService`.</Text>
+            <Text style={styles.subtitle}>Read and look up tasks from `TaskService`.</Text>
 
             {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
+
+            <View style={styles.card}>
+                {/* Create Task Button */}
+                <Pressable style={[styles.button, styles.primaryButton]} onPress={handleAddTask}>
+                    <Text style={styles.buttonText}>+ New Task</Text>
+                </Pressable>
+            </View>
             
             <View style={styles.card}>
                 <Text style={styles.cardTitle}>All Tasks ({tasks.length})</Text>
@@ -217,6 +172,9 @@ export default function TasksScreen() {
                                     {task.description || 'No description'}
                                 </Text>
                                 <Text style={styles.helperText}>
+                                    Completed: {task.completionDate ? new Date(task.completionDate).toLocaleString() : 'Not completed yet'}
+                                </Text>
+                                <Text style={styles.helperText}>
                                     Created: {new Date(task.createdAt).toLocaleString()}
                                 </Text>
                             </View>
@@ -229,14 +187,9 @@ export default function TasksScreen() {
                                     </Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
-                                    style={[styles.smallButton, styles.dangerButton]}
+                                    style={[styles.smallButton, styles.secondaryButton]}
                                     onPress={() => handleEditTask(task)}>
                                     <Text style={styles.buttonText}>Edit</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={[styles.smallButton, styles.dangerButton]}
-                                    onPress={() => handleDeleteTask(task.id)}>
-                                    <Text style={styles.buttonText}>Delete</Text>
                                 </TouchableOpacity>
                             </View>
                         </View>
@@ -318,6 +271,9 @@ const styles = StyleSheet.create({
     dangerButton: {
         backgroundColor: '#a63d40',
     },
+    addButton: {
+        backgroundColor: '#0fb40f',
+    },
     buttonText: {
         color: '#ffffff',
         fontWeight: '700',
@@ -359,5 +315,8 @@ const styles = StyleSheet.create({
     },
     rowButtons: {
         flexDirection: 'row',
+    },
+    pressed: {
+        opacity: 0.7,
     },
 });
