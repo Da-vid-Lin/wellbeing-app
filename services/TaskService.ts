@@ -12,8 +12,8 @@ export async function createTask(
     marked: boolean = false
 ): Promise<number> {
     const result = await db.runAsync(
-        'INSERT INTO task (name, description, completionDate, marked, createdAt) VALUES (?, ?, ?, ?, ?)',
-        [name, description || null, null, marked ? 1 : 0, Date.now()]
+        'INSERT INTO task (name, description, completionDate, marked, createdAt) VALUES (?, ?, NULL, ?, ?)',
+        [name, description?.trim() ?? '', marked ? 1 : 0, Date.now()]
     );
     return result.lastInsertRowId;
 }
@@ -30,6 +30,36 @@ export async function getTasksByCompletion(db: Database, marked: boolean) {
     return db.getAllAsync(
         'SELECT * FROM task WHERE marked = ? ORDER BY createdAt DESC',
         [marked ? 1 : 0]
+    );
+}
+
+export async function searchTasks(db: Database, keyword: string, status: "all"|"completed"|"incompleted" = "all") {
+    const trimmedKeyword = keyword.trim(); 
+    const search = `%${trimmedKeyword}%`;
+
+    if (status === "all") {
+        return db.getAllAsync(
+            `SELECT * FROM task
+             WHERE (? = '')
+                OR name LIKE ?
+                OR description LIKE ?
+             ORDER BY createdAt DESC`,
+            [trimmedKeyword, search, search]
+        );
+    }
+
+    const markedValue = status === "completed" ? 1 : 0;
+
+    return db.getAllAsync(
+        `SELECT * FROM task
+         WHERE marked = ?
+           AND (
+                (? = '')
+                OR name LIKE ?
+                OR description LIKE ?
+           )
+         ORDER BY createdAt DESC`,
+        [markedValue, trimmedKeyword, search, search]
     );
 }
 

@@ -7,16 +7,17 @@ import {
     ScrollView,
     StyleSheet,
     Text,
+    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
 import * as SQLite from 'expo-sqlite';
 
 import {
-    deleteTask,
     getAllTasks,
     getTask,
     markTask,
+    searchTasks,
 } from '../../../services/TaskService';
 import { initializeDatabase } from '../../../services/createDatabase';
 
@@ -36,16 +37,17 @@ export default function TasksScreen() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [taskName, setTaskName] = useState('');
-    const [taskDescription, setTaskDescription] = useState('');
-    const [completionDateInput, setCompletionDateInput] = useState('');
-    const [lookupId, setLookupId] = useState('');
+    const [searchText, setSearchText] = useState('');
+    const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'incompleted'> ('all');
     const [lookupTask, setLookupTask] = useState<TaskRow | null>(null);
 
-    const loadTasks = async (database: SQLite.SQLiteDatabase) => {
-        const allTasks = (await getAllTasks(database)) as TaskRow[];
-        setTasks(allTasks);
-    };
+    const loadTasks = useCallback(
+        async (database: SQLite.SQLiteDatabase, keyword = searchText, status = statusFilter) => {
+            const filteredTasks = (await searchTasks(database, keyword, status)) as TaskRow[];
+            setTasks(filteredTasks);
+        },
+        [searchText, statusFilter]
+    );
 
     useEffect(() => {
         const init = async () => {
@@ -111,25 +113,31 @@ export default function TasksScreen() {
         });
     };
 
-    const handleLookupTask = async () => {
+    const handleSearchTask = async (value: string) => {
+        setSearchText(value);
+
         if (!db) {
             return;
         }
 
-        const id = Number(lookupId);
-        if (!lookupId.trim() || Number.isNaN(id)) {
-            Alert.alert('Invalid task id', 'Enter a numeric task id to fetch a single task.');
+        try {
+            await loadTasks(db, value, statusFilter);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to search tasks');
+        }
+    };
+
+    const handleStatusFilterChange = async (value: 'all' | 'completed' | 'incompleted') => {
+        setStatusFilter(value);
+
+        if (!db) {
             return;
         }
 
         try {
-            const task = (await getTask(db, id)) as TaskRow | null;
-            setLookupTask(task);
-            if (!task) {
-                Alert.alert('Task not found', `No task exists with id ${id}.`);
-            }
+            await loadTasks(db, searchText, value);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to fetch task');
+            setError(err instanceof Error ? err.message : 'Failed to filter tasks');
         }
     };
 
@@ -155,6 +163,43 @@ export default function TasksScreen() {
                     <Text style={styles.buttonText}>+ New Task</Text>
                 </Pressable>
             </View>
+
+            <View style={styles.card}>
+                {/* Search tasks */}
+                <Text style={styles.cardTitle}>Search Tasks</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Search tasks"
+                    value={searchText}
+                    onChangeText={handleSearchTask}
+                />
+                <View style={styles.rowButtons}>
+                    <TouchableOpacity
+                        style={[
+                            styles.smallButton,
+                            statusFilter === 'all' ? styles.primaryButton : styles.secondaryButton,
+                        ]}
+                        onPress={() => handleStatusFilterChange('all')}>
+                        <Text style={styles.buttonText}>All</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[
+                            styles.smallButton,
+                            statusFilter === 'completed' ? styles.primaryButton : styles.secondaryButton,
+                        ]}
+                        onPress={() => handleStatusFilterChange('completed')}>
+                        <Text style={styles.buttonText}>Completed</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[
+                            styles.smallButton,
+                            statusFilter === 'incompleted' ? styles.primaryButton : styles.secondaryButton,
+                        ]}
+                        onPress={() => handleStatusFilterChange('incompleted')}>
+                        <Text style={styles.buttonText}>Incomplete</Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
             
             <View style={styles.card}>
                 <Text style={styles.cardTitle}>All Tasks ({tasks.length})</Text>
@@ -172,7 +217,7 @@ export default function TasksScreen() {
                                     {task.description || 'No description'}
                                 </Text>
                                 <Text style={styles.helperText}>
-                                    Completed: {task.completionDate ? new Date(task.completionDate).toLocaleString() : 'Not completed yet'}
+                                    Completed: {task.completionDate ? new Date(task.completionDate).toLocaleString() : 'Incomplete'}
                                 </Text>
                                 <Text style={styles.helperText}>
                                     Created: {new Date(task.createdAt).toLocaleString()}
