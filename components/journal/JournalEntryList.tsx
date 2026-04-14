@@ -41,7 +41,7 @@ export default function JournalEntryList() {
         return (
             <Pressable
                 style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-                onPress={() => router.push({ pathname: '/journal/EditJournalEntry', params: { id: item.id } })}
+                onPress={() => router.push({ pathname: '/journal/editJournalEntry', params: { id: item.id } })}
             >
                 <Text style={styles.rowName}>{item.title}</Text>
                 <Text style={styles.rowDesc}>Created at: {date.toUTCString()}</Text>
@@ -73,8 +73,8 @@ export default function JournalEntryList() {
                 }
                 style={styles.list}
             />
-            <AddButton label="+ New Entry" route="/journal/CreateJournalEntry" />
-            <AddButton label="Set password" route="/journal/EditJournalPasswd" />
+            <AddButton label="+ New Entry" route="/journal/createJournalEntry" />
+            <AddButton label="Set password" route="/journal/editJournalPasswd" />
         </View>
     );
 }
