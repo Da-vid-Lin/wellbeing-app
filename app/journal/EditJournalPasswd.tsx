@@ -1,6 +1,54 @@
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { setIsAuth, setPassword, useJournalContext } from "@/context/JournalContext";
+import { useState } from "react";
+import { useRouter } from 'expo-router';
 
 export default function EditJournalPasswd() {
+    const { state, dispatch } = useJournalContext();
+    const router = useRouter();
+    const [newPass, setNewPass] = useState("");
+    const [confirmNewPass, setConfirmNewPass] = useState("");
+
+    const handleChangePassword = () => {
+        if(!newPass) {
+            Alert.alert("Error", "Please enter your password.");
+            return;
+        }
+
+        if(!confirmNewPass) {
+            Alert.alert("Error", "Please confirm your password.");
+            return;
+        }
+
+        if(newPass != confirmNewPass) {
+            Alert.alert("Error", "Both the password and confirm passwords must match.");
+            return;
+        }
+
+        setPassword(dispatch, newPass);
+        router.replace("/(tabs)/journal");
+    };
+
+    // confirmation message for password removal
+    const handleRemovePassword = () => {
+        Alert.alert(
+            "Remove journal password?",
+            "Are you sure you want to remove the password from your journal? Anyone using this device will be able to view your entries.",
+            [
+                { text: "Cancel", style: "cancel" },
+                {
+                    text: "Remove",
+                    style: "destructive",
+                    onPress: () => {
+                        setPassword(dispatch, "");
+                        setIsAuth(dispatch, true);
+                        router.replace("/(tabs)/journal");
+                    },
+                },
+            ]
+        );
+    };
+    
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <Text style={styles.title}>Lock journal</Text>
@@ -10,19 +58,13 @@ export default function EditJournalPasswd() {
                     Set your journal password. Keep it somewhere safe — it can’t be recovered.
                 </Text>
 
-                <Text style={styles.label}>Current password</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder="Enter current password"
-                    placeholderTextColor="#9EB3C8"
-                    secureTextEntry
-                />
-
                 <Text style={styles.label}>New password</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Enter new password"
                     placeholderTextColor="#9EB3C8"
+                    value={newPass}
+                    onChangeText={setNewPass}
                     secureTextEntry
                 />
 
@@ -31,17 +73,31 @@ export default function EditJournalPasswd() {
                     style={styles.input}
                     placeholder="Re-enter new password"
                     placeholderTextColor="#9EB3C8"
+                    value={confirmNewPass}
+                    onChangeText={setConfirmNewPass}
                     secureTextEntry
                 />
 
                 <View style={styles.actionsRow}>
-                    <Pressable style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}>
-                        <Text style={styles.secondaryBtnText}>Cancel</Text>
-                    </Pressable>
-                    <Pressable style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}>
+                    <Pressable 
+                        style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
+                        onPress={handleChangePassword}
+                    >
                         <Text style={styles.primaryBtnText}>Save</Text>
                     </Pressable>
                 </View>
+
+                {typeof state.password === "string" && state.password.trim().length > 0 ? (
+                    <View style={styles.dangerRow}>
+                        <Pressable
+                            style={({ pressed }) => [styles.dangerBtn, pressed && styles.pressed]}
+                            onPress={handleRemovePassword}
+                            accessibilityRole="button"
+                        >
+                            <Text style={styles.dangerBtnText}>Remove password</Text>
+                        </Pressable>
+                    </View>
+                ) : null}
             </View>
         </ScrollView>
     );
@@ -99,6 +155,9 @@ const styles = StyleSheet.create({
         gap: 10,
         marginTop: 18,
     },
+    dangerRow: {
+        marginTop: 12,
+    },
     pressed: {
         opacity: 0.7,
     },
@@ -127,5 +186,18 @@ const styles = StyleSheet.create({
         color: "#FFFFFF",
         fontWeight: "700",
         fontSize: 16,
+    },
+    dangerBtn: {
+        backgroundColor: "#FEE2E2",
+        borderRadius: 10,
+        paddingVertical: 12,
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: "#FCA5A5",
+    },
+    dangerBtnText: {
+        color: "#991B1B",
+        fontWeight: "800",
+        fontSize: 15,
     },
 });

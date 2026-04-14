@@ -5,6 +5,7 @@ import { useState, useCallback } from "react";
 import { useSQLiteContext } from "expo-sqlite";
 import { useRouter } from "expo-router";
 import AddButton from "../AddButton";
+import { setIsAuth, useJournalContext } from "@/context/JournalContext";
 
 type JournalEntryRow = {
     id: number;
@@ -17,6 +18,7 @@ type JournalEntryRow = {
 export default function JournalEntryList() {
     const db = useSQLiteContext();
     const router = useRouter();
+    const { state, dispatch } = useJournalContext();
 
     const [entries, setEntries] = useState<JournalEntryRow[]>([]);
 
@@ -49,7 +51,19 @@ export default function JournalEntryList() {
 
     return (
         <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Your journal entries</Text>
+            <View style={styles.headerRow}>
+                <Text style={styles.sectionTitle}>Your journal entries</Text>
+                {/* check if there is currently a password set, otherwise don't show the "lock" button */}
+                {typeof state.password === "string" && state.password.trim().length > 0 ? (
+                    <Pressable
+                        style={({ pressed }) => [styles.lockBtn, pressed && styles.pressed]}
+                        onPress={() => setIsAuth(dispatch, false)}
+                        accessibilityRole="button"
+                    >
+                        <Text style={styles.lockBtnText}>Lock</Text>
+                    </Pressable>
+                ) : null}
+            </View>
             <FlatList
                 data={entries}
                 keyExtractor={(item) => item.id.toString()}
@@ -60,7 +74,7 @@ export default function JournalEntryList() {
                 style={styles.list}
             />
             <AddButton label="+ New Entry" route="/journal/CreateJournalEntry" />
-            <AddButton label="Lock" route="/journal/EditJournalPasswd" />
+            <AddButton label="Set password" route="/journal/EditJournalPasswd" />
         </View>
     );
 }
@@ -78,11 +92,31 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 2 },
         elevation: 2,
     },
+    headerRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginBottom: 8,
+        gap: 12,
+    },
     sectionTitle: {
         fontSize: 18,
         fontWeight: '700',
         color: '#1B5E8B',
-        marginBottom: 8,
+        flex: 1,
+    },
+    lockBtn: {
+        backgroundColor: "#FFFFFF",
+        borderRadius: 10,
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+        borderWidth: 1,
+        borderColor: "#D0DDE8",
+    },
+    lockBtnText: {
+        color: "#1A2B3C",
+        fontWeight: "700",
+        fontSize: 14,
     },
     list: {
         flex: 1,

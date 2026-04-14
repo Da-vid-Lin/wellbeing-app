@@ -2,11 +2,13 @@ import { createContext, useContext, useReducer } from 'react';
 import type { ReactNode } from 'react';
 
 export const initialState = {
+    password: "",
     isAuth: false
 };
 
 export const JOURNAL = {
     SET_IS_AUTH: "SET_IS_AUTH",
+    SET_PASSWORD: "SET_PASSWORD"
 };
 
 // change state of journal setting
@@ -16,6 +18,8 @@ export function journalReducer(
 ) {
     if(action.type == JOURNAL.SET_IS_AUTH) 
         return { ...state, isAuth: action.payload };
+    else if(action.type == JOURNAL.SET_PASSWORD)
+        return { ...state, password: action.payload };
     else
         return state;
 }
@@ -32,6 +36,17 @@ export function setIsAuth(
     });
 }
 
+export function setPassword(
+    dispatch: any, 
+    password: string
+) {
+    dispatch({
+        type: JOURNAL.SET_PASSWORD,
+        payload: password
+    });
+}
+
+
 const JournalContext = createContext<any>(null);
 
 export function JournalProvider({ children }: { children: ReactNode }) {
@@ -43,9 +58,8 @@ export function JournalProvider({ children }: { children: ReactNode }) {
     );
 }
 
-
-export function useJournalForm() {
+export function useJournalContext() {
     const ctx = useContext(JournalContext);
-    if(!ctx) throw new Error("useJournalForm must be used inside JournalProvider");
+    if(!ctx) throw new Error("useJournalContext must be used inside JournalProvider");
     return ctx;
 }
