@@ -14,7 +14,7 @@ export default function TabLayout() {
                   fontWeight:'bold',
                   fontSize:30
                 },
-                tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="house" color={color} />,
+                tabBarIcon: ({ color }) => <FontAwesome6 size={27} name="house" color={color} />,
             }}/>
             <Tabs.Screen name="journal" options={{
                title: 'Journal',
@@ -25,7 +25,7 @@ export default function TabLayout() {
                   fontWeight:'bold',
                   fontSize:30
                 },
-                tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="book" color={color} />,
+                tabBarIcon: ({ color }) => <FontAwesome6 size={27} name="book" color={color} />,
             }} />
             <Tabs.Screen name="sleep" options={{
                 title:'Sleep',
@@ -36,7 +36,7 @@ export default function TabLayout() {
                   fontWeight:'bold',
                   fontSize:30
                 },
-                tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="bed" color={color} />,
+                tabBarIcon: ({ color }) => <FontAwesome6 size={27} name="bed" color={color} />,
             }} />
             <Tabs.Screen name="mood" options={{                
                 title:'Mood',
@@ -58,10 +58,10 @@ export default function TabLayout() {
                   fontWeight:'bold',
                   fontSize:30
                 },
-              tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="bars-progress" color={color} />,
+              tabBarIcon: ({ color }) => <FontAwesome6 size={27} name="bars-progress" color={color} />,
             }} />
             <Tabs.Screen name="routines" options={{
-               title: 'Routine', 
+               title: 'Routines', 
                 headerStyle:{
                   backgroundColor:'#69BCFF'
                 },
@@ -69,7 +69,7 @@ export default function TabLayout() {
                   fontWeight:'bold',
                   fontSize:30
                 },
-              tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="bars-progress" color={color} />,
+              tabBarIcon: ({ color }) => <FontAwesome6 size={27} name="repeat" color={color} />,
             }} />
         </Tabs>
     );
