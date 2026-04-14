@@ -6,6 +6,7 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { buildInterval, formatDateTime, timestampToDate } from '../../utils/formatTime';
 import AddEntryComponent from "./AddEntryComponent";
+import loadAllData from "./PreviousEntryComponent";
 
 export default function HomeMoodComponent(){
         

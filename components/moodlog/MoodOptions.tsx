@@ -26,6 +26,7 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
     createdAt: number;
     };
 
+    
 
     // DB variables
     const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
@@ -46,6 +47,8 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
         //should reload each time
         setLoading(true);
     };
+
+    
 
     // loading
     useEffect(() => {

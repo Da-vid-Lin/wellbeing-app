@@ -94,7 +94,7 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
         <SafeAreaView style={moodStyle.Container}>
             <View style={styles.section}>
             <TouchableOpacity
-                style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]} onPress={async () => {await handleAddMoodLog(); router.push(".././mood");}}>
+                style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]} onPress={async () => {await handleAddMoodLog(); await displayLoadAllData(); router.push(".././mood");}}>
                 <Text style={styles.buttonText}>Add Mood</Text>
             </TouchableOpacity>
             </View>

@@ -32,7 +32,6 @@ export default function PreviousEntryComponent(){
 
     const db = useSQLiteContext();
 
-
     const loadAllData = async () => {
         const allMoods = (await getAllMoods(db)) as MoodType[];
         const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
