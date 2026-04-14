@@ -179,9 +179,6 @@ export default function TasksScreen() {
                             <View style={styles.taskTextBlock}>
                                 <Text style={styles.taskName}>{task.name}</Text>
                                 <Text style={styles.helperText}>
-                                    ID {task.id} | {task.marked ? 'Done' : 'Open'}
-                                </Text>
-                                <Text style={styles.helperText}>
                                     {task.description || 'No description'}
                                 </Text>
                                 <Text style={styles.helperText}>
@@ -196,7 +193,7 @@ export default function TasksScreen() {
                                     style={[styles.smallButton, styles.secondaryButton]}
                                     onPress={() => handleToggleMarked(task)}>
                                     <Text style={styles.buttonText}>
-                                        {task.marked ? 'Unmark' : 'Mark'}
+                                        {task.marked ? '☑' : '☐'}
                                     </Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
