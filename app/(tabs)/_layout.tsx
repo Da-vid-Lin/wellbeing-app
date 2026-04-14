@@ -60,6 +60,17 @@ export default function TabLayout() {
                 },
               tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="bars-progress" color={color} />,
             }} />
+            <Tabs.Screen name="routines" options={{
+               title: 'Routine', 
+                headerStyle:{
+                  backgroundColor:'#69BCFF'
+                },
+                headerTitleStyle:{
+                  fontWeight:'bold',
+                  fontSize:30
+                },
+              tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="bars-progress" color={color} />,
+            }} />
         </Tabs>
     );
 }
