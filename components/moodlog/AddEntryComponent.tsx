@@ -11,6 +11,7 @@ import { Href, useRouter } from 'expo-router';
 
 
 
+
 type MoodType = {
 id: number;
 name: string;
@@ -68,7 +69,6 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
         const moodResult = await getMoodIDByName(db, selectMood.name);
         await createMoodLog(db, moodResult.id);
         await loadAllData();
-        Alert.alert('Mood added');
         console.log(selectMood.name+" mood added");
         setMoodLogInput('');
         setError(null);

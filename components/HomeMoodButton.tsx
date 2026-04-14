@@ -28,7 +28,7 @@ export default function HomeMoodButton(props: HMBprops){
         color = "#a32e2ebb";
         bgcolor ="#rgb(255, 140, 122)";
     }
-    else if (props.mood=="upset"){
+    else if (props.mood=="sad"){
         icon="frown";
         color = "#4e50cebb";
         bgcolor ="#b5c5ff";
@@ -44,7 +44,7 @@ export default function HomeMoodButton(props: HMBprops){
         bgcolor ="#bef6ff";
     }
 
-        else if (props.mood=="Anxious"){
+    else if (props.mood=="anxious"){
         icon="grimace";
         color = "#684792bb";
         bgcolor ="#d0beff";

@@ -1,27 +1,30 @@
-import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import HomeMoodButton from "../HomeMoodButton";
+import { Text, View, StyleSheet, Pressable } from 'react-native';
+import MoodOptions from "./MoodOptions";
+import AddButton from "../../components/TaskButton";
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { useState } from 'react';
+import { buildInterval, formatDateTime, timestampToDate } from '../../utils/formatTime';
+import AddEntryComponent from "./AddEntryComponent";
 
 export default function HomeMoodComponent(){
+        
+    type MoodType = {
+    id: number;
+    name: string;
+    }; 
+    
+    const [selectedMood, setSelectedMood] = useState<MoodType | null>(null);
     return(
+        // maybe do if not selectedDone: else display link to mood page
         <SafeAreaView>           
-            <Text style={moodStyle.moodHeading} >How are you feeling today?</Text>
-            <PresetMoods/>
+            <Text style={moodStyle.moodHeading} >{selectedMood ? `Feeling: ${selectedMood.name}` : "How are you feeling today?"}</Text>
+            <MoodOptions selectMood = {setSelectedMood} horizontal={true}/>
+            <AddEntryComponent selectMood = {selectedMood}/>
         </SafeAreaView>
     )
 }
 
-function PresetMoods(){
-    return(
-        <ScrollView horizontal persistentScrollbar style={moodStyle.moodContainer} contentContainerStyle={moodStyle.contentStyle}>
-            <HomeMoodButton mood={"Happy"} width={70}/>
-            <HomeMoodButton mood={"upset"} width={70}/>
-            <HomeMoodButton mood={"angry"} width={70}/>
-            <HomeMoodButton mood={"bored"} width={70}/>
-            <HomeMoodButton mood={"tired"} width={70}/>
-        </ScrollView>
-    )
-}
 
 const moodStyle = StyleSheet.create({
     // grey background

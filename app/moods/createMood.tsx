@@ -16,11 +16,6 @@ export default function CreateMood() {
     id: number;
     name: string;
     }; 
-    const [start, setStart] = useState<number | null>(null);
-    const [end, setEnd] = useState<number | null>(null);
-    const [days, setDays] = useState('0');
-    const [hours, setHours] = useState('0');
-    const [mins, setMins] = useState('0');
 
     const [selectedMood, setSelectedMood] = useState<MoodType | null>(null);
     return (
@@ -31,8 +26,6 @@ export default function CreateMood() {
             <AddEntryComponent selectMood = {selectedMood}/>
             <View style={moodStyle.button}><AddButton label="Add a new mood" route=".././moods/createMood"/></View>
             <Text style={moodStyle.moodHeading}>When was this?</Text>
-
-
         </SafeAreaView>
     );
 }

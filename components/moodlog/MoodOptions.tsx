@@ -141,7 +141,7 @@ const verticalStyle = StyleSheet.create({
 
 const horizontalStyle = StyleSheet.create({
     section: {
-    height: 200,
+    height: 100,
   },
 
     emptyText: {
