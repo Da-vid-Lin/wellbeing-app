@@ -1,10 +1,10 @@
 import { ScrollView } from 'react-native';
-import TaskScreen from './Tasks/createTasks';
+import TasksScreen from "./Tasks/viewTasks"
 
-export default function TaskPage() {
+export default function TabLayout() {
     return (
         <ScrollView>
-            <TaskScreen />
+            <TasksScreen />
         </ScrollView>
     );
 }
