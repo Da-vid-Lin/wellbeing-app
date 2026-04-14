@@ -12,12 +12,12 @@ import {
     View
 } from 'react-native';
 
+import { initializeDatabase } from '../services/CreateDatabase';
 import {
     getTask,
     markTask,
     searchTasks
 } from '../services/TaskService';
-import { initializeDatabase } from '../services/createDatabase';
 
 type TaskRow = {
     id: number;

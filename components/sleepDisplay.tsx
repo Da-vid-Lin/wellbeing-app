@@ -1,11 +1,11 @@
-import {View, Text, StyleSheet, TextInput, ScrollView, Pressable, Alert} from 'react-native';
-import { useEffect, useState } from 'react';
-import AddButton from './TaskButton';
-import { getSleepLog, getAllSleepLogs, updateSleepLog, deleteSleepLog, getSleepLogsByDateRange } from '@/services/SleepService';
-import { useSQLiteContext } from 'expo-sqlite';
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { deleteSleepLog, getAllSleepLogs, getSleepLogsByDateRange, updateSleepLog } from '@/services/SleepService';
 import { formatDateTime, timestampToDate } from '@/utils/formatTime';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import AddButton from './AddButton';
 
 type SleepLogType = {
     id: number;
@@ -153,7 +153,7 @@ export default function SleepDisplay(){
             Alert.alert("Enter a number less than 24 hours");
             return;
         }
-        var i = parseInt(newHoursSleepGoal)
+        let i = parseInt(newHoursSleepGoal)
         setHoursSleepGoal(i);
         countSleepGoalsMetInWeek();
         setEditGoals(false);
@@ -165,7 +165,7 @@ export default function SleepDisplay(){
     } 
 
     const calcSleepMins = (sleepTime:number, wakeTime: number) => {
-        var totalMins = Math.abs(sleepTime - wakeTime) / 6e4;
+        let totalMins = Math.abs(sleepTime - wakeTime) / 6e4;
         return totalMins - calcSleepHours(sleepTime,wakeTime)*60 
     } 
 
@@ -181,8 +181,8 @@ export default function SleepDisplay(){
 
     const countSleepGoalsMetInWeek = async () => {
         const weekSleepLogs = await getSleepLogsPastWeek();
-        var count = 0;
-        for (var i = 0; i < weekSleepLogs.length; i++){
+        let count = 0;
+        for (let i = 0; i < weekSleepLogs.length; i++){
             if (sleepGoalMet(weekSleepLogs[i].sleepTime, weekSleepLogs[i].wakeTime)){
                 count++;
             }
