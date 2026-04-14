@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 
 export default function TabLayout() {
     return (
-        <Tabs>
+        <Tabs screenOptions={{tabBarActiveTintColor: '#69BCFF'}}>
             <Tabs.Screen name="index" 
             options={{
                 title:'Home',
@@ -12,10 +13,31 @@ export default function TabLayout() {
                 headerTitleStyle:{
                   fontWeight:'bold',
                   fontSize:30
-                }
+                },
+                tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="house" color={color} />,
             }}/>
-            <Tabs.Screen name="journal" options={{ title: 'Journal' }} />
-            <Tabs.Screen name="sleep" options={{ title: 'Sleep' }} />
+            <Tabs.Screen name="journal" options={{
+               title: 'Journal',
+               headerStyle:{
+                  backgroundColor:'#69BCFF'
+                },
+                headerTitleStyle:{
+                  fontWeight:'bold',
+                  fontSize:30
+                },
+                tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="book" color={color} />,
+            }} />
+            <Tabs.Screen name="sleep" options={{
+                title:'Sleep',
+                headerStyle:{
+                  backgroundColor:'#69BCFF'
+                },
+                headerTitleStyle:{
+                  fontWeight:'bold',
+                  fontSize:30
+                },
+                tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="bed" color={color} />,
+            }} />
             <Tabs.Screen name="mood" options={{                
                 title:'Mood',
                 headerStyle:{
@@ -24,8 +46,20 @@ export default function TabLayout() {
                 headerTitleStyle:{
                   fontWeight:'bold',
                   fontSize:30
-                }}} />
-            <Tabs.Screen name="tasks" options={{ title: 'Task' }} />
+                },
+                tabBarIcon: ({ color }) => <FontAwesome6 size={27} name="face-grin" color={color} />,
+            }} />
+            <Tabs.Screen name="tasks" options={{
+               title: 'Tasks', 
+                headerStyle:{
+                  backgroundColor:'#69BCFF'
+                },
+                headerTitleStyle:{
+                  fontWeight:'bold',
+                  fontSize:30
+                },
+              tabBarIcon: ({ color }) => <FontAwesome6 size={28} name="bars-progress" color={color} />,
+            }} />
         </Tabs>
     );
 }
