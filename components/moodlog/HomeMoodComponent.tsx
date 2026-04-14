@@ -20,9 +20,7 @@ export default function HomeMoodComponent(){
         <View>           
             <Text style={moodStyle.moodHeading} >
                 {/* if selected, then says selected mood */}
-                {selectedMood ? `Feeling: ${selectedMood.name}` 
-                : 
-                "How are you feeling today?"}</Text>
+                {selectedMood ? `Feeling: ${selectedMood.name}` : "How are you feeling today?"}</Text>
             <MoodOptions selectMood = {setSelectedMood} horizontal={true}/>
             <AddEntryComponent selectMood = {selectedMood}/>
         </View>

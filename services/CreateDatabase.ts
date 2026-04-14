@@ -74,5 +74,14 @@ export async function initializeDatabase(): Promise<void> {
         completionDate INTEGER,
         marked INTEGER DEFAULT 0,
         createdAt INTEGER NOT NULL
-    );`);
+    );
+    
+    INSERT INTO mood VALUES(1, "happy", "1");
+    INSERT INTO mood VALUES(2, "sad", "1");
+    INSERT INTO mood VALUES(3, "bored", "1");
+    INSERT INTO mood VALUES(4, "angry", "1");
+    INSERT INTO mood VALUES(5, "tired", "1");
+    INSERT INTO mood VALUES(6, "anxious", "1");
+    
+    `);
 }

@@ -134,17 +134,17 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
     
     return(
         <View style={styles.container}>
-            {/* if its meant to be horizontal (home page */}
+            {/* if its meant to be horizontal (home page) */}
             {horizontal ? (
-                <ScrollView horizontal persistentScrollbar  style={horizontalStyle.section}>
-                {moods.length === 0 ? (
-                <Text style={horizontalStyle.emptyText}>Error</Text>
-                ) : (
+                <ScrollView horizontal persistentScrollbar style={horizontalStyle.section}>
+                    {moods.length === 0 ? (
+                    <Text style={horizontalStyle.emptyText}>Error</Text>
+                    ) : (
                     // each entry
-                    moods.map((mood) => (
-                        <TouchableOpacity key={mood.id} onPress={() => selectMood(mood)} style={horizontalStyle.card}>
-                            <HomeMoodButton mood={mood.name} width={100} date={""}/>
-                        </TouchableOpacity>
+                        moods.map((mood) => (
+                            <TouchableOpacity key={mood.id} onPress={() => selectMood(mood)} style={horizontalStyle.card}>
+                                <HomeMoodButton mood={mood.name} width={100} date={""}/>
+                            </TouchableOpacity>
                 ))
                 )}
             </ScrollView>
@@ -220,6 +220,7 @@ const verticalStyle = StyleSheet.create({
 const horizontalStyle = StyleSheet.create({
     section: {
         flex:1,
+
     },
 
     emptyText: {
