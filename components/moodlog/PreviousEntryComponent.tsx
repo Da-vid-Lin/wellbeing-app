@@ -40,6 +40,7 @@ export default function PreviousEntryComponent(){
 
     const db = useSQLiteContext();
 
+    // refreshes and loads data from the db
     async function loadAllData() {
     const allMoods = (await getAllMoods(db)) as MoodType[];
     const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
@@ -50,6 +51,7 @@ export default function PreviousEntryComponent(){
 
     useFocusEffect(
       useCallback(() => {
+        // called here to ensure its up to date
         loadAllData();
 
         async function initAndLoadData() {
@@ -69,6 +71,7 @@ export default function PreviousEntryComponent(){
     
     let moodId = 0;
 
+    // deleting a mood entry from the db
     const handleDeleteMoodLog = async () => {
     try {
         await deleteMoodLog(db,moodId);
@@ -94,15 +97,26 @@ export default function PreviousEntryComponent(){
                         ) : (
                             moodLogs.map((log) => (
                             <View key={log.id}>
+                                {/* Mood log entry */}
+                                {/* if pressed, can be deleted */}
                                 <TouchableOpacity  style={styles.row} onPress={() => setVisible(true)}>
                                     <HomeMoodButton mood={log.name} width={320} 
                                     date={"Logged: "+new Date(log.createdAt).toLocaleString()}/>
                                 </TouchableOpacity>
 
-                                {/* pop up */}
+                                {/* pop up to delete entry */}
                                 <Modal visible={visibility} transparent={true} animationType={"fade"} onRequestClose={() => setVisible(false)}>
                                     <View style={{flex: 0, justifyContent:"center", alignItems:"center"}}>
-                                        <View style={{ flex: 0, width:"80%", height:"60%", backgroundColor: "#ededed", justifyContent:"center", alignItems:"center"}}>
+
+                                        <View style={{ 
+                                            flex: 0, 
+                                            width:"80%", 
+                                            height:"60%", 
+                                            backgroundColor: "#ededed", 
+                                            justifyContent:"center", 
+                                            alignItems:"center"
+                                        }}>
+                                            {/* information about the mood entry */}
                                             <Text>Would you like to delete the following entry:</Text>
                                             <View style={{alignItems:"start"}}>
                                                 <Text>mood: {log.name}</Text>
@@ -125,7 +139,7 @@ export default function PreviousEntryComponent(){
 
 
                                                 {/* Delete button */}
-                                                <TouchableOpacity onPress={ async () => {moodId = log.id; setVisible(false)}} 
+                                                <TouchableOpacity onPress={ async () => {moodId = log.id; await handleDeleteMoodLog(); setVisible(false)}} 
                                                 style={
                                                 {backgroundColor: '#ff7873',
                                                 borderRadius: 10,
