@@ -5,6 +5,8 @@ import { ScrollView, StyleSheet, Text, View, Pressable, TouchableOpacity, Modal,
 import { initializeLevel } from '../../services/LevelService';
 import { getAllMoodLogs, getAllMoods, deleteMoodLog } from '../../services/MoodService';
 import HomeMoodButton from "../HomeMoodButton";
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+
 
 
 // displays previous entries
@@ -89,8 +91,7 @@ export default function PreviousEntryComponent(){
     return(
         <View style={styles.container}>
             <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
-
-
+            
             {/* list of previous mood entries */}
             <ScrollView persistentScrollbar >
                 {moodLogs.length === 0 ? (
@@ -110,54 +111,34 @@ export default function PreviousEntryComponent(){
 
                                 {/* pop up to delete entry */}
                                 <Modal visible={visibility} transparent={true} animationType={"fade"} onRequestClose={() => setVisible(false)}>
-                                    <View style={{flex: 0, justifyContent:"center", alignItems:"center", borderRadius: 10}}>
-                                        <View style={{ 
-                                            flex: 0, 
-                                            width:"80%", 
-                                            height:"60%", 
-                                            backgroundColor: "#ededed", 
-                                            borderRadius: 10,
-                                            justifyContent:"center", 
-                                            alignItems:"center"
-                                        }}>
+                                    <View style={styles.popUpContainer}>
+                                        <View style={styles.popUpContentsContainer}>
                                             {/* information about the mood entry */}
-                                            <Text>Would you like to delete the following entry:</Text>
+                                            <Text style={{fontSize: 20,fontWeight: '700', paddingBottom: '5%'}}>Delete following entry?</Text>
 
                                             {/* ensuring delMood isnt null */}
                                             {delMood ? (
                                             <View style={{alignItems:"start"}}>
-                                                <Text>mood: {delMood.name}</Text>
-                                                <Text>created at: {new Date(delMood.createdAt).toLocaleString()}</Text>
+                                                <Text style={{fontSize:17, fontWeight: '500'}}>mood: {delMood.name}</Text>
+                                                <Text style={{color:'#4a4a4a'}}>created at: {new Date(delMood.createdAt).toLocaleString()}</Text>
                                             </View>
                                             ) :<Text>Error</Text>}
 
                                             {/* buttons */}
-                                            <View style={{flex: 0, flexDirection:"row"}}>  
+                                            <View style={styles.buttonContainer}>  
 
                                                 {/* close button */}
                                                 <TouchableOpacity  onPress={() => setVisible(false)}
-                                                style={{
-                                                    backgroundColor: '#1B5E8B',
-                                                    borderRadius: 10,
-                                                    paddingVertical: 12,
-                                                    paddingHorizontal: 12,
-                                                    alignItems: 'center',
-                                                    marginTop: 8,
-                                                }}>
-                                                    <Text style={{color: '#ffffff',}}>Close</Text>
+                                                style={styles.cancelButton}>
+                                                    <FontAwesome6 name={"x"} size={20} color={'#ffffff'}></FontAwesome6> 
+                                                    <Text style={{color: '#ffffff',fontSize:16,fontWeight: '700',}}>Close</Text>
                                                 </TouchableOpacity>
-
 
                                                 {/* Delete button */}
                                                 <TouchableOpacity onPress={ async () => {await handleDeleteMoodLog(); setVisible(false)}} 
-                                                style={
-                                                {backgroundColor: '#ff7873',
-                                                borderRadius: 10,
-                                                paddingVertical: 12,
-                                                paddingHorizontal: 12,
-                                                alignItems: 'center',
-                                                marginTop: 8,}}>
-                                                    <Text>Delete</Text>
+                                                style={styles.deleteButton}>
+                                                    <FontAwesome6 name={"trash-can"} size={20} color={'#843937'}></FontAwesome6> 
+                                                    <Text style={{fontWeight: '600'}}>Delete</Text>
                                                 </TouchableOpacity>
                                                 
                                             </View>
@@ -176,6 +157,50 @@ export default function PreviousEntryComponent(){
 const styles = StyleSheet.create({
     container: {
         height:'100%',
+    },
+
+    popUpContainer: {
+        flex: 0, 
+        justifyContent:"center", 
+        alignItems:"center", 
+        borderRadius: 10, 
+        gap: '5%'
+    },
+
+    popUpContentsContainer: { 
+        flex: 0, 
+        width:"80%", 
+        height:"50%", 
+        backgroundColor: "#ededed", 
+        borderRadius: 10,
+        justifyContent:"center", 
+        alignItems:"center"
+    },
+
+    deleteButton: {
+        backgroundColor: '#ff7873',
+        borderRadius: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        alignItems: 'center',
+        marginTop: 8
+    },
+    
+    cancelButton: {
+        backgroundColor: '#1B5E8B',
+        borderRadius: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 8,
+    },
+
+    buttonContainer: {
+        flex: 0, 
+        flexDirection:"row", 
+        gap: '3%', 
+        paddingTop: '5%'
     },
     row: {
         flexDirection: 'row',
