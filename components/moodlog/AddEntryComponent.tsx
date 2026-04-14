@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         paddingVertical: 12,
         alignItems: 'center',
-        marginTop: 8,
+        margin: 8,
     },
     addBtnText: {
         color: '#FFFFFF',

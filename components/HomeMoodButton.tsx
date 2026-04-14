@@ -73,7 +73,6 @@ export default function HomeMoodButton(props: HMBprops){
                 backgroundColor:bgcolor,
                 borderRadius:7,
                 padding: 10,
-                width: '100%',
                 height: 85,
                 }}>
                 <View style={styles.row}>

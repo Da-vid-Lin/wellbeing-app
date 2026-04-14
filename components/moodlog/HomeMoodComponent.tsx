@@ -17,7 +17,7 @@ export default function HomeMoodComponent(){
     
     const [selectedMood, setSelectedMood] = useState<MoodType | null>(null);
     return(
-        <SafeAreaView>           
+        <View>           
             <Text style={moodStyle.moodHeading} >
                 {/* if selected, then says selected mood */}
                 {selectedMood ? `Feeling: ${selectedMood.name}` 
@@ -25,7 +25,7 @@ export default function HomeMoodComponent(){
                 "How are you feeling today?"}</Text>
             <MoodOptions selectMood = {setSelectedMood} horizontal={true}/>
             <AddEntryComponent selectMood = {selectedMood}/>
-        </SafeAreaView>
+        </View>
     )
 }
 
