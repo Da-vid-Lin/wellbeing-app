@@ -84,7 +84,7 @@ export default function EditTaskScreen() {
             taskCompletionDateInput === 0 ? undefined : taskCompletionDateInput
         );
         router.push({
-            pathname: '/(tabs)/Tasks/viewTasks',
+            pathname: '/(tabs)/tasks',
         });
     }
 
@@ -105,7 +105,7 @@ export default function EditTaskScreen() {
                             setLookupTask(null);
                         }
                         router.push({
-                            pathname: '/(tabs)/Tasks/viewTasks',
+                            pathname: '/(tabs)/tasks',
                         });
                     } catch (err) {
                         setError(err instanceof Error ? err.message : 'Failed to delete task');
@@ -118,6 +118,12 @@ export default function EditTaskScreen() {
             },
         ]);
     };
+
+    const handleCancel = () => {
+        router.push({
+            pathname: '/(tabs)/tasks',
+        });
+    }
 
     // Allows user to select new completion date for storage
     function openCompletionDatePicker() {
@@ -188,14 +194,29 @@ export default function EditTaskScreen() {
                 multiline
             /> */}
 
+            {/* Cancel Button */}
+            <Pressable style={({ pressed }) => [styles.exitBtn, pressed && styles.pressed]} onPress={handleCancel}>
+                <Text style={styles.exitBtnText}>Cancel Changes</Text>
+            </Pressable>
+
             {/* Submit Button */}
             <Pressable style={({ pressed }) => [styles.saveBtn, pressed && styles.pressed]} onPress={handleSave}>
                 <Text style={styles.saveBtnText}>Save Changes</Text>
             </Pressable>
 
             {/* Delete Button */}
-            <Pressable style={({ pressed }) => [styles.deleteBtn, pressed && styles.pressed]} onPress={handleDelete}>
-                <Text style={styles.deleteBtnText}>Delete Task</Text>
+            <Pressable
+                style={({ pressed, hovered }) => [
+                    styles.deleteBtn,
+                    hovered && styles.deleteBtnHover,
+                    pressed && styles.pressed,
+                ]}
+                onPress={handleDelete}>
+                {({ hovered }) => (
+                    <Text style={[styles.deleteBtnText, hovered && styles.deleteBtnTextHover]}>
+                        Delete Task
+                    </Text>
+                )}
             </Pressable> 
 
         </ScrollView>
@@ -321,9 +342,29 @@ const styles = StyleSheet.create({
         marginTop: 12,
         borderWidth: 1,
         borderColor: '#C0392B',
+        transitionDuration: '0.3s',
     },
     deleteBtnText: {
         color: '#C0392B',
+        fontWeight: '700',
+        fontSize: 16,
+        transitionDuration: '0.3s',
+    },
+    deleteBtnHover: {
+        backgroundColor: '#C0392B',
+    }, 
+    deleteBtnTextHover: {
+        color: '#FFFFFF',
+    },
+    exitBtn: {
+        backgroundColor: '#1B5E8B',
+        borderRadius: 10,
+        paddingVertical: 14,
+        alignItems: 'center',
+        marginTop: 28,
+    }, 
+    exitBtnText: {
+        color: '#FFFFFF',
         fontWeight: '700',
         fontSize: 16,
     },

@@ -102,7 +102,7 @@ export default function TasksScreen() {
             setError(null);
             await loadTasks(db);
             router.push({
-                pathname: '/(tabs)/Tasks/viewTasks',
+                pathname: '/(tabs)/tasks',
             });
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to create task');
@@ -110,6 +110,12 @@ export default function TasksScreen() {
             setSaving(false);
         }
     };
+
+    const handleExitTask = async () => {
+        router.push({
+            pathname: '/(tabs)/tasks',
+        });
+    }
 
     if (loading) {
         return (
@@ -141,12 +147,20 @@ export default function TasksScreen() {
                     value={taskDescription}
                     onChangeText={setTaskDescription}
                 />
-                <TouchableOpacity
-                    style={[styles.button, styles.primaryButton]}
-                    onPress={handleAddTask}
-                    disabled={saving}>
-                    <Text style={styles.buttonText}>{saving ? 'Saving...' : 'Add Task'}</Text>
-                </TouchableOpacity>
+                <View style={styles.rowButtons}>
+                    <TouchableOpacity
+                        style={[styles.button, styles.primaryButton]}
+                        onPress={handleExitTask}
+                        disabled={saving}>
+                        <Text style={styles.buttonText}>{saving ? 'Cancelling...' : 'Cancel'}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[styles.button, styles.primaryButton]}
+                        onPress={handleAddTask}
+                        disabled={saving}>
+                        <Text style={styles.buttonText}>{saving ? 'Saving...' : 'Add Task'}</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
         </ScrollView>
     );
@@ -262,6 +276,6 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     rowButtons: {
-        flexDirection: 'row',
+        flexDirection: 'column',
     },
 });
