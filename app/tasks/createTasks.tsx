@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter, Stack } from 'expo-router';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -12,7 +12,6 @@ import {
     View,
 } from 'react-native';
 
-import { initializeDatabase } from '../../services/CreateDatabase';
 import {
     createTask,
     getAllTasks,
@@ -144,12 +143,6 @@ export default function TasksScreen() {
                     onChangeText={setTaskDescription}
                 />
                 <View style={styles.rowButtons}>
-                    <TouchableOpacity
-                        style={[styles.button, styles.primaryButton]}
-                        onPress={handleExitTask}
-                        disabled={saving}>
-                        <Text style={styles.buttonText}>{saving ? 'Cancelling...' : 'Cancel'}</Text>
-                    </TouchableOpacity>
                     <TouchableOpacity
                         style={[styles.button, styles.primaryButton]}
                         onPress={handleAddTask}
