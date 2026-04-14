@@ -70,13 +70,13 @@ export default function HomeMoodButton(props: HMBprops){
                 height: 85,
                 marginHorizontal:5,
                 }}>
-                <view style={{fontSize: fontsize,color:color}}>
+                <View>
                     <FontAwesome6 name={icon} size={50} color={color}></FontAwesome6>  
                     <View>
                         <Text style={styles.name}>{props.mood}</Text>
                         <Text style={styles.date}>{props.date}</Text>
                     </View>
-                </view>
+                </View>
             </View>
         );
     }
@@ -94,13 +94,13 @@ export default function HomeMoodButton(props: HMBprops){
             height: 85,
             marginHorizontal:5,
             }}>
-            <view style={{fontSize: fontsize,color:color}}>
+            <View>
                 <FontAwesome6 name={icon} size={50} color={color} style={{justifyContent: 'center',alignItems: 'center'}}></FontAwesome6>  
                 <View style={{justifyContent: 'center',alignItems: 'center'}}>
                     <Text style={styles.name}>{props.mood}</Text>
                     <Text style={styles.date}>{props.date}</Text>
                 </View>
-            </view>
+            </View>
         </View>
         );
     }
