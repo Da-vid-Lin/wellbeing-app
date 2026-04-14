@@ -8,7 +8,7 @@ type HMBprops = {
 };
 
 export default function HomeMoodButton(props: HMBprops){
-    var icon="meh-blank";
+    var icon="user-pen";
     var color = "#747273a3";
     var bgcolor ="#cfcfcf";
 

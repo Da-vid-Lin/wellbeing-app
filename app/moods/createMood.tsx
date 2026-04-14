@@ -6,6 +6,7 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { buildInterval, formatDateTime, timestampToDate } from '../../utils/formatTime';
 import AddEntryComponent from "../../components/moodlog/AddEntryComponent";
+import CustomMoodComponent from "../../components/moodlog/CustomMoodComponent";
 
 
 
@@ -22,10 +23,15 @@ export default function CreateMood() {
         <SafeAreaView style={moodStyle.container}>
             <Text style={moodStyle.moodHeading}>How are you feeling?</Text>
             <Text>{selectedMood ? `Selected: ${selectedMood.name}` : "Please pick a mood"}</Text>
+
+            {/* displays possible preset moods */}
             <MoodOptions selectMood = {setSelectedMood} horizontal={false}/>
+
+            {/* user can add their own mood */}
+            <CustomMoodComponent selectMood = {selectedMood}/>
+
+            {/* submit button */}
             <AddEntryComponent selectMood = {selectedMood}/>
-            <View style={moodStyle.button}><AddButton label="Add a new mood" route=".././moods/createMood"/></View>
-            <Text style={moodStyle.moodHeading}>When was this?</Text>
         </SafeAreaView>
     );
 }

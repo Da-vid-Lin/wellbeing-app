@@ -25,7 +25,10 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
     createdAt: number;
     };
 
+    // reroutes user to mood page each time
     const router = useRouter();
+
+    // db 
     const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
     const [moods, setMoods] = useState<MoodType[]>([]);  
     const [moodLogInput, setMoodLogInput] = useState('');
@@ -36,40 +39,50 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
 
     const db = useSQLiteContext();
 
+    // load data
     const loadAllData = async () => {
         const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+        const allMoods = (await getAllMoods(db)) as MoodType[];
     
         setMoodLogs(allMoodLogs);
+        setMoods(allMoods);
     };
 
+    // loading data
     useEffect(() => {
-        const initAndLoadData = async () => {
+      const initAndLoadData = async () => {
         try {
-            await initializeLevel(db);
-            await loadAllData();
+          await initializeLevel(db);
+          await loadAllData();
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error occurred');
+          setError(err instanceof Error ? err.message : 'Unknown error occurred');
         } finally {
-            setLoading(false);
+          setLoading(false);
         }
-        };
+      };
 
-        initAndLoadData();
+      initAndLoadData();
     }, [db]);
 
 
-    // Run on add mood log button, valdiates mood and calls database
+    // When the add button is pressed, it should update the db
     const handleAddMoodLog = async () => {
+      // nothing selected
       if (selectMood===null) {
         Alert.alert('Please choose a mood');
         return;
       }
 
+      //selected, so attempts to add to the db
       try {
         const moodResult = await getMoodIDByName(db, selectMood.name);
+        if (!moodResult) {
+          Alert.alert('Mood does not exist, add it first');
+          return;
+        }
+
         await createMoodLog(db, moodResult.id);
         await loadAllData();
-        console.log(selectMood.name+" mood added");
         setMoodLogInput('');
         setError(null);
       } catch (err) {

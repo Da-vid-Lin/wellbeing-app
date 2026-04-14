@@ -21,6 +21,9 @@ export default function PreviousEntryComponent(){
         name: string;
         createdAt: number;
     };  
+    
+
+    // db
     const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
     const [moods, setMoods] = useState<MoodType[]>([]);
     const [loading, setLoading] = useState(true);
@@ -28,6 +31,7 @@ export default function PreviousEntryComponent(){
     
 
     const db = useSQLiteContext();
+
 
     const loadAllData = async () => {
         const allMoods = (await getAllMoods(db)) as MoodType[];

@@ -26,10 +26,6 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
     createdAt: number;
     };
 
-    type MoodType = {
-        id: number;
-        name: string;
-    };  
 
     // DB variables
     const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
@@ -40,14 +36,18 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
 
     const db = useSQLiteContext();
 
+    // loading data
     const loadAllData = async () => {
         const allMoods = (await getAllMoods(db)) as MoodType[];
         const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
     
         setMoods(allMoods);
         setMoodLogs(allMoodLogs);
+        //should reload each time
+        setLoading(true);
     };
 
+    // loading
     useEffect(() => {
         const initAndLoadData = async () => {
         try {
@@ -63,10 +63,13 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
         initAndLoadData();
     }, [db]);
 
+    // sizing if vertical or horizontal
     var height = 400;
     if (horizontal){
         height = 100
     }
+
+    // changes size depending on orientation
     const moodStyle = StyleSheet.create({
     Container: {
         paddingLeft: 30,
@@ -78,24 +81,28 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
     
     return(
         <SafeAreaView style={moodStyle.Container}>
-            {/* if its meant to be horizontal*/}
+            {/* if its meant to be horizontal (home page */}
             {horizontal ? (
                 <ScrollView horizontal persistentScrollbar  style={horizontalStyle.section}>
                 {moods.length === 0 ? (
                 <Text style={horizontalStyle.emptyText}>Error</Text>
                 ) : (
-                moods.map((mood) => (
-                        <TouchableOpacity key={mood.id} onPress={() => selectMood(mood)}>
-                            <HomeMoodButton mood={mood.name} width={75}/>
-                        </TouchableOpacity>
+                    // each entry
+                    moods.map((mood) => (
+                            <TouchableOpacity key={mood.id} onPress={() => selectMood(mood)}>
+                                <HomeMoodButton mood={mood.name} width={75}/>
+                            </TouchableOpacity>
                 ))
                 )}
             </ScrollView>
             ) : (
+
+                // vertical (mood page, create mood page)
                 <ScrollView persistentScrollbar style={verticalStyle.section}>
                     {moods.length === 0 ? (
                     <Text style={verticalStyle.emptyText}>Error</Text>
                     ) : (
+                    // entries
                     moods.map((mood) => (
                         <TouchableOpacity key={mood.id} style={verticalStyle.card} onPress={() => selectMood(mood)}>
                             <HomeMoodButton mood={mood.name} width={300}/>
