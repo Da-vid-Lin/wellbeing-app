@@ -28,6 +28,7 @@ export default function PreviousEntryComponent(){
     const [moods, setMoods] = useState<MoodType[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [delMood, setDelMood] = useState<MoodType | null>(null);
     const [moodInput, setMoodInput] = useState('');
     const [visibility, setVisible] = useState(false);
 
@@ -69,15 +70,17 @@ export default function PreviousEntryComponent(){
       }, [db])
     );
     
-    let moodId = 0;
 
     // deleting a mood entry from the db
     const handleDeleteMoodLog = async () => {
     try {
-        await deleteMoodLog(db,moodId);
-        await loadAllData();
-        setMoodInput('');
-        setError(null);
+        if (!delMood){}
+        else{
+            await deleteMoodLog(db,delMood.id);
+            await loadAllData();
+            setMoodInput('');
+            setError(null);
+        }
     } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to add mood');
     }
@@ -95,51 +98,58 @@ export default function PreviousEntryComponent(){
                         <Text style={styles.emptyText}>No mood logs found</Text>
                     </View>
                         ) : (
+                            // get data for each entry
                             moodLogs.map((log) => (
                             <View key={log.id}>
-                                {/* Mood log entry */}
+
                                 {/* if pressed, can be deleted */}
-                                <TouchableOpacity  style={styles.row} onPress={() => setVisible(true)}>
+                                <TouchableOpacity  style={styles.row} onPress={() => {setDelMood(log); setVisible(true)}}>
                                     <HomeMoodButton mood={log.name} width={320} 
                                     date={"Logged: "+new Date(log.createdAt).toLocaleString()}/>
                                 </TouchableOpacity>
 
                                 {/* pop up to delete entry */}
                                 <Modal visible={visibility} transparent={true} animationType={"fade"} onRequestClose={() => setVisible(false)}>
-                                    <View style={{flex: 0, justifyContent:"center", alignItems:"center"}}>
-
+                                    <View style={{flex: 0, justifyContent:"center", alignItems:"center", borderRadius: 10}}>
                                         <View style={{ 
                                             flex: 0, 
                                             width:"80%", 
                                             height:"60%", 
                                             backgroundColor: "#ededed", 
+                                            borderRadius: 10,
                                             justifyContent:"center", 
                                             alignItems:"center"
                                         }}>
                                             {/* information about the mood entry */}
                                             <Text>Would you like to delete the following entry:</Text>
+
+                                            {/* ensuring delMood isnt null */}
+                                            {delMood ? (
                                             <View style={{alignItems:"start"}}>
-                                                <Text>mood: {log.name}</Text>
-                                                <Text>created at: {new Date(log.createdAt).toLocaleString()}</Text>
+                                                <Text>mood: {delMood.name}</Text>
+                                                <Text>created at: {new Date(delMood.createdAt).toLocaleString()}</Text>
                                             </View>
+                                            ) :<Text>Error</Text>}
 
                                             {/* buttons */}
                                             <View style={{flex: 0, flexDirection:"row"}}>  
 
                                                 {/* close button */}
                                                 <TouchableOpacity  onPress={() => setVisible(false)}
-                                                    style={{backgroundColor: '#1B5E8B',
-                                                borderRadius: 10,
-                                                paddingVertical: 12,
-                                                paddingHorizontal: 12,
-                                                alignItems: 'center',
-                                                marginTop: 8,}}>
+                                                style={{
+                                                    backgroundColor: '#1B5E8B',
+                                                    borderRadius: 10,
+                                                    paddingVertical: 12,
+                                                    paddingHorizontal: 12,
+                                                    alignItems: 'center',
+                                                    marginTop: 8,
+                                                }}>
                                                     <Text style={{color: '#ffffff',}}>Close</Text>
                                                 </TouchableOpacity>
 
 
                                                 {/* Delete button */}
-                                                <TouchableOpacity onPress={ async () => {moodId = log.id; await handleDeleteMoodLog(); setVisible(false)}} 
+                                                <TouchableOpacity onPress={ async () => {await handleDeleteMoodLog(); setVisible(false)}} 
                                                 style={
                                                 {backgroundColor: '#ff7873',
                                                 borderRadius: 10,
