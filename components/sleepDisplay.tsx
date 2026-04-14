@@ -1,7 +1,7 @@
 import {View, Text, StyleSheet, TextInput, ScrollView, Pressable, Alert} from 'react-native';
 import { useEffect, useState } from 'react';
 import AddButton from './TaskButton';
-import { getSleepLog, getAllSleepLogs, updateSleepLog, deleteSleepLog } from '@/services/SleepService';
+import { getSleepLog, getAllSleepLogs, updateSleepLog, deleteSleepLog, getSleepLogsByDateRange } from '@/services/SleepService';
 import { useSQLiteContext } from 'expo-sqlite';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { formatDateTime, timestampToDate } from '@/utils/formatTime';
@@ -24,6 +24,8 @@ export default function SleepDisplay(){
     const [hoursSleepGoal, setHoursSleepGoal] = useState(8);
     const [newHoursSleepGoal, setNewHoursSleepGoal] = useState('');
     const [editGoals, setEditGoals] = useState(false);
+
+    const [goalsMetWeek, setGoalsMetWeek] = useState(0);
 
     const loadSleepLogs = async () => {
         const allSleepLogs = (await getAllSleepLogs(db) as SleepLogType[]);
@@ -151,6 +153,7 @@ export default function SleepDisplay(){
             return;
         }
         setHoursSleepGoal(parseInt(newHoursSleepGoal));
+        countSleepGoalsMetInWeek();
         setEditGoals(false);
     }
 
@@ -167,6 +170,26 @@ export default function SleepDisplay(){
         return calcSleepHours(sleepTime,wakeTime) >= hoursSleepGoal;
     }
 
+    const getSleepLogsPastWeek = async () => {
+        const lastWeek = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        //console.log(new Date(lastWeek));
+        const weekSleepLogs = (await getSleepLogsByDateRange(db, lastWeek, Date.now()) as SleepLogType[]);
+        //console.log(weekSleepLogs);
+        return weekSleepLogs; 
+    }
+
+    const countSleepGoalsMetInWeek = async () => {
+        const weekSleepLogs = await getSleepLogsPastWeek();
+        var count = 0;
+        for (var i = 0; i < weekSleepLogs.length; i++){
+            if (sleepGoalMet(weekSleepLogs[i].sleepTime, weekSleepLogs[i].wakeTime)){
+                count++;
+            }
+        }
+        setGoalsMetWeek(count);
+        console.log(goalsMetWeek);
+    }
+
     useEffect(() => {
         const initAndLoadData = async () => {
             try {
@@ -178,6 +201,7 @@ export default function SleepDisplay(){
         }
 
         initAndLoadData();
+        countSleepGoalsMetInWeek();
     }, [db]);
 
     return(
@@ -187,7 +211,7 @@ export default function SleepDisplay(){
                     <Text style={styles.sectionTitle}>Sleep Goal</Text>
                 </View>
 
-                <View style={styles.row}>
+                <View>
                     {editGoals ? (
                         <>
                         <Text style={styles.label}>Set Sleep Goal Hours:</Text>
@@ -199,7 +223,24 @@ export default function SleepDisplay(){
                         ></TextInput>
                         </>
                     ):(
-                        <Text style={styles.cardTitle}>Aim to sleep <Text style={styles.cardEmphasis}>{hoursSleepGoal} hours</Text>!</Text>
+                        <>
+                        <View >
+                            <Text style={styles.cardTitle}>Aim to sleep <Text style={styles.cardEmphasis}>{hoursSleepGoal} hours</Text>!</Text>
+                        </View>
+                        <View>
+                            {(goalsMetWeek > 0) ? (
+                                <>
+                                <View style={styles.cardAlert}>
+                                    <Text style={styles.cardAlertText}>You've met this goal {goalsMetWeek} times in the last week!</Text>
+                                </View>
+                                </>
+                            ):(
+                                <>
+                                <Text style={styles.cardSmall}>Keep trying to meet your sleep goal.</Text>
+                                </>
+                            )}
+                        </View>
+                        </>
                     )}
                 </View>
 
@@ -347,6 +388,17 @@ const styles = StyleSheet.create({
         borderLeftWidth: 4,
         borderLeftColor: '#2b4560',
     },
+    cardAlert:{
+        backgroundColor:'rgb(146, 201, 162)',
+        padding:10,
+        borderRadius:15,
+        alignItems:'center',
+        marginVertical:5,
+    },
+    cardAlertText:{
+        textAlign:'center',
+        fontWeight:'600',
+    },
     cardTitle:{
         fontWeight:'600',
         fontSize: 18,
@@ -364,6 +416,7 @@ const styles = StyleSheet.create({
         fontStyle: 'italic',
         fontWeight:'500',
         opacity: 0.5,
+        textAlign:'center',
     },
     cardEmphasis:{
       color:'#2373a8',
