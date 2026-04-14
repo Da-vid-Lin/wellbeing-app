@@ -8,17 +8,22 @@ export default function MoodScreen(){
         Alert.alert("clicked");
     }
     return(
-        <SafeAreaView>    
-            <Text style={moodStyle.entriesHeading}>Mood Entries</Text>
-            <View style={moodStyle.moodContainer}>
+        <View style={styles.container}>  
+            <AddButton label="Add a new entry" route=".././moods/createMood"/>
+            <ScrollView style={styles.container}>
                 <PreviousEntryComponent/>
-                <View style={moodStyle.button}><AddButton label="Add a new entry" route=".././moods/createMood"/></View>
-            </View>
-        </SafeAreaView>
+            </ScrollView>
+        </View>
     )
 }
 
-const moodStyle = StyleSheet.create({
+const styles = StyleSheet.create({
+    container: {
+    flex: 1,
+    padding:10,
+    backgroundColor: '#f5f5f5',
+    },
+
     entriesHeading: {
         color:'#000000',
         fontWeight:'semibold',

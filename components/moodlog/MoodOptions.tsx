@@ -1,8 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { initializeLevel } from '../../services/LevelService';
 import { getAllMoodLogs, getAllMoods } from '../../services/MoodService';
 import HomeMoodButton from "../HomeMoodButton";
@@ -35,7 +34,6 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
     
 
     const db = useSQLiteContext();
-
     // loading
     useFocusEffect(
       useCallback(() => {
@@ -73,17 +71,18 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
     }
 
     // changes size depending on orientation
-    const moodStyle = StyleSheet.create({
-    Container: {
-        paddingLeft: 30,
-        rowGap: 5,
-        flex: 1,
-        minHeight: height,
-    },
-})
+    const styles = StyleSheet.create({
+        container: {
+            rowGap: 5,
+            flex: 1,
+            alignItems:'center',
+            minHeight: height,
+            marginHorizontal:10,
+        },
+    })
     
     return(
-        <SafeAreaView style={moodStyle.Container}>
+        <View style={styles.container}>
             {/* if its meant to be horizontal (home page */}
             {horizontal ? (
                 <ScrollView horizontal persistentScrollbar  style={horizontalStyle.section}>
@@ -92,9 +91,9 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
                 ) : (
                     // each entry
                     moods.map((mood) => (
-                            <TouchableOpacity key={mood.id} onPress={() => selectMood(mood)}>
-                                <HomeMoodButton mood={mood.name} width={75} date={""}/>
-                            </TouchableOpacity>
+                        <TouchableOpacity key={mood.id} onPress={() => selectMood(mood)} style={horizontalStyle.card}>
+                            <HomeMoodButton mood={mood.name} width={100} date={""}/>
+                        </TouchableOpacity>
                 ))
                 )}
             </ScrollView>
@@ -115,7 +114,7 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
                 </ScrollView>
             )}
 
-        </SafeAreaView>
+        </View>
 
         
     )
@@ -123,24 +122,23 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
 }
 
 
-
-
 const verticalStyle = StyleSheet.create({
     section: {
-        height: 300
-  },
+        margin:10,
+        width:'100%',
+    },
 
     emptyText: {
-    fontSize: 14,
-    fontStyle: 'italic',
-    opacity: 0.6,
-  },
+        fontSize: 14,
+        fontStyle: 'italic',
+        opacity: 0.6,
+    },
 
     label: {
-    fontSize: 16,
-    color: '#080808',
-    fontWeight: '600',
-  },
+        fontSize: 16,
+        color: '#080808',
+        fontWeight: '600',
+    },
 
   card: {
     borderRadius: 8,
@@ -151,95 +149,16 @@ const verticalStyle = StyleSheet.create({
 
 const horizontalStyle = StyleSheet.create({
     section: {
-    height: 100,
-  },
+        flex:1,
+    },
 
     emptyText: {
     fontSize: 14,
     fontStyle: 'italic',
     opacity: 0.6,
   },
+  card: {
+    borderRadius: 8,
+  },
 
 })
-
-
-// const styles = StyleSheet.create({
-//   container: {
-//     flex: 1,
-//     padding: 16,
-//     backgroundColor: '#f5f5f5',
-//   },
-//   centerContainer: {
-//     flex: 1,
-//     justifyContent: 'center',
-//     alignItems: 'center',
-//   },
-
-//   title: {
-//     fontSize: 24,
-//     fontWeight: 'bold',
-//     marginBottom: 16,
-//   },
-//   subtitle: {
-//     fontSize: 18,
-//     fontWeight: '600',
-//     marginBottom: 12,
-//   },
-
-//   value: {
-//     fontSize: 18,
-//     fontWeight: 'bold',
-//   },
-//   secondaryText: {
-//     fontSize: 12,
-//     marginTop: 4,
-//     opacity: 0.6,
-//   },
-
-//   errorText: {
-//     fontSize: 14,
-//     marginBottom: 12,
-//     fontWeight: '600',
-//     color: '#b00020',
-//   },
-
-//   row: {
-//     flexDirection: 'row',
-//     justifyContent: 'space-between',
-//     alignItems: 'center',
-//     marginBottom: 12,
-//   },
-//   buttonGroup: {
-//     flexDirection: 'row',
-//     gap: 12,
-//     marginTop: 12,
-//     flexWrap: 'wrap',
-//   },
-//   button: {
-//     flex: 1,
-//     padding: 12,
-//     borderRadius: 6,
-//     alignItems: 'center',
-//     minWidth: 90,
-//   },
-//   buttonPrimary: {
-//     backgroundColor: '#000',
-//   },
-//   buttonSecondary: {
-//     backgroundColor: '#333',
-//   },
-//   buttonText: {
-//     color: '#fff',
-//     fontWeight: '600',
-//     fontSize: 14,
-//   },
-//   input: {
-//     backgroundColor: '#fff',
-//     borderRadius: 6,
-//     paddingHorizontal: 12,
-//     paddingVertical: 10,
-//     fontSize: 14,
-//     borderWidth: 1,
-//     borderColor: '#ddd',
-//   },
-// });

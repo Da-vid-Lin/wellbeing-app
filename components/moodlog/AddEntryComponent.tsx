@@ -11,12 +11,9 @@ import { Href, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 
 
-
-
-
 type MoodType = {
-id: number;
-name: string;
+  id: number;
+  name: string;
 }; 
 
 export default function AddEntryComponent({selectMood}:{selectMood: MoodType | null}){
@@ -89,160 +86,44 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
       await loadAllData();
       setMoodLogInput('');
       setError(null);
+      
+      // send back to mood page
+      router.push(".././mood");
+      return;
+
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add mood');
     }
   }
     
   return(
-      <SafeAreaView style={moodStyle.Container}>
-          <View style={styles.section}>
-            <TouchableOpacity
-                style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]} onPress={async () => {await handleAddMoodLog(); router.push(".././mood");}}>
-                <Text style={styles.buttonText}>Add Mood</Text>
-            </TouchableOpacity>
-          </View>
-      </SafeAreaView>
+      <View >
+        <TouchableOpacity
+              style={styles.addBtn}
+                onPress={async () => {await handleAddMoodLog(); }}>
+                <Text style={styles.addBtnText}>Add Mood</Text>
+          </TouchableOpacity>
+      </View>
+
   )
 }
 
-const moodStyle = StyleSheet.create({
-    Container: {
-        paddingLeft: 30,
-        rowGap: 10,
-        flex: 1,
-        minHeight: 600,
-    },
-    entriesHeading: {
-        flex: 1,
-        flexDirection: 'row',
-        padding: 20,
-        paddingLeft: 0,
-        columnGap: 100,
-    },
-    imgStyle: {
-        width: 50,
-        height: 50,
-    },
-
-    entryContainer: {
-        width: 350,
-        height: 540
-    },
-    addEntryText: {
-        fontSize: 25,
-    },
-
-    entriesContainer: {
-        marginTop: 10,
-        flex: 0,
-        height: 100,
-        width: 350,
-
-    },
-
-    entry :{
-        width: 337,
-        height: 100,
-
-    }
-})
 
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-    backgroundColor: '#f5f5f5',
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  section: {
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 16,
-  },
-  subtitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 12,
-  },
-  label: {
-    fontSize: 16,
-    color: '#080808',
-    fontWeight: '600',
-  },
-  value: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  secondaryText: {
-    fontSize: 12,
-    marginTop: 4,
-    opacity: 0.6,
-  },
-  emptyText: {
-    fontSize: 14,
-    fontStyle: 'italic',
-    opacity: 0.6,
-  },
-  errorText: {
-    fontSize: 14,
-    marginBottom: 12,
-    fontWeight: '600',
-    color: '#b00020',
-  },
-  card: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 8,
-    marginBottom: 8,
-    borderLeftWidth: 4,
-    borderLeftColor: '#69BCFF',
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  buttonGroup: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 12,
-    flexWrap: 'wrap',
-  },
-  button: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 6,
-    alignItems: 'center',
-    minWidth: 90,
-  },
-  buttonPrimary: {
-    backgroundColor: '#000',
-  },
-  buttonSecondary: {
-    backgroundColor: '#333',
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  input: {
-    backgroundColor: '#fff',
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    borderWidth: 1,
-    borderColor: '#ddd',
-  },
+  pressed: {
+        opacity: 0.7,
+    },
+    addBtn: {
+        backgroundColor: '#1B5E8B',
+        borderRadius: 10,
+        paddingVertical: 12,
+        alignItems: 'center',
+        marginTop: 8,
+    },
+    addBtnText: {
+        color: '#FFFFFF',
+        fontWeight: '700',
+        fontSize: 15,
+    },
 });

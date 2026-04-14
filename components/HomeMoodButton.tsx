@@ -49,10 +49,17 @@ export default function HomeMoodButton(props: HMBprops){
     
     const styles = StyleSheet.create({
         name: {
-            color: color
+            color: color,
+            fontWeight:700,
+            fontSize:18,
         },
         date: {
             color: color
+        },
+        row: {
+            flexDirection:'row',
+            columnGap:5,
+            alignItems:'center',
         },
     })
 
@@ -66,17 +73,16 @@ export default function HomeMoodButton(props: HMBprops){
                 backgroundColor:bgcolor,
                 borderRadius:7,
                 padding: 10,
-                width: props.width,
+                width: '100%',
                 height: 85,
-                marginHorizontal:5,
                 }}>
-                <view style={{fontSize: fontsize,color:color}}>
+                <View style={styles.row}>
                     <FontAwesome6 name={icon} size={50} color={color}></FontAwesome6>  
                     <View>
                         <Text style={styles.name}>{props.mood}</Text>
                         <Text style={styles.date}>{props.date}</Text>
                     </View>
-                </view>
+                </View>
             </View>
         );
     }
@@ -85,22 +91,19 @@ export default function HomeMoodButton(props: HMBprops){
         <View style={{
             flex: 1,
             flexDirection: 'column',
-            justifyContent: 'center',
             alignItems: 'center',
             backgroundColor:bgcolor,
             borderRadius:7,
             padding: 10,
             width: props.width,
-            height: 85,
+            height: props.width,
             marginHorizontal:5,
             }}>
-            <view style={{fontSize: fontsize,color:color}}>
-                <FontAwesome6 name={icon} size={50} color={color} style={{justifyContent: 'center',alignItems: 'center'}}></FontAwesome6>  
-                <View style={{justifyContent: 'center',alignItems: 'center'}}>
-                    <Text style={styles.name}>{props.mood}</Text>
-                    <Text style={styles.date}>{props.date}</Text>
-                </View>
-            </view>
+            <FontAwesome6 name={icon} size={50} color={color}></FontAwesome6>  
+            <View style={{justifyContent: 'center',alignItems: 'center'}}>
+                <Text style={styles.name}>{props.mood}</Text>
+                <Text style={styles.date}>{props.date}</Text>
+            </View>
         </View>
         );
     }

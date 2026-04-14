@@ -2,7 +2,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { initializeLevel } from '../../services/LevelService';
 import { getAllMoodLogs, getAllMoods } from '../../services/MoodService';
 import HomeMoodButton from "../HomeMoodButton";
@@ -58,46 +57,40 @@ export default function PreviousEntryComponent(){
     );
     
     return(
-        <SafeAreaView style={moodStyle.Container}>
-            <View  style={moodStyle.entriesContainer} >
+        <View style={styles.container}>
+            <View style={styles.entriesContainer} >
                 <View style={styles.section}>
                     <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
-                    <ScrollView persistentScrollbar style={moodStyle.entryContainer} >
+
+                    <ScrollView persistentScrollbar style={styles.entryContainer} >
                       {moodLogs.length === 0 ? (
                       <Text style={styles.emptyText}>No mood logs found</Text>
                           ) : (
                           moodLogs.map((log) => (
-                              <View key={log.id}>
-                                  <HomeMoodButton mood={log.name} width={320} date={"Logged: "+new Date(log.createdAt).toLocaleString()}/>
+                              <View key={log.id} style={styles.row}>
+                                  <HomeMoodButton mood={log.name} width={320} 
+                                  date={"Logged: "+new Date(log.createdAt).toLocaleString()}/>
                               </View>
                           ))
                       )}
                     </ScrollView> 
                 </View>
             </View>
-        </SafeAreaView>
+        </View>
     )
 }
 
-const moodStyle = StyleSheet.create({
-    Container: {
-        paddingLeft: 30,
+const styles = StyleSheet.create({
+    container: {
         rowGap: 10,
         flex: 1,
-        minHeight: 600,
     },
-    entriesHeading: {
-        flex: 1,
+    row: {
         flexDirection: 'row',
-        padding: 20,
-        paddingLeft: 0,
-        columnGap: 100,
+        alignItems: 'center',
+        justifyContent: 'space-around',
+        paddingVertical: 5,
     },
-    imgStyle: {
-        width: 50,
-        height: 50,
-    },
-
     entryContainer: {
         width: 350,
         height: 540
@@ -118,27 +111,8 @@ const moodStyle = StyleSheet.create({
         width: 337,
         height: 100,
 
-    }
-})
-
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-    backgroundColor: '#f5f5f5',
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  section: {
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    },
+    section: {
     marginBottom: 16,
   },
   subtitle: {
@@ -146,76 +120,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: 12,
   },
-  label: {
-    fontSize: 16,
-    color: '#080808',
-    fontWeight: '600',
-  },
-  value: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  secondaryText: {
-    fontSize: 12,
-    marginTop: 4,
-    opacity: 0.6,
-  },
   emptyText: {
     fontSize: 14,
     fontStyle: 'italic',
     opacity: 0.6,
   },
-  errorText: {
-    fontSize: 14,
-    marginBottom: 12,
-    fontWeight: '600',
-    color: '#b00020',
-  },
-  card: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 8,
-    marginBottom: 8,
-    borderLeftWidth: 4,
-    borderLeftColor: '#69BCFF',
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  buttonGroup: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 12,
-    flexWrap: 'wrap',
-  },
-  button: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 6,
-    alignItems: 'center',
-    minWidth: 90,
-  },
-  buttonPrimary: {
-    backgroundColor: '#000',
-  },
-  buttonSecondary: {
-    backgroundColor: '#333',
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  input: {
-    backgroundColor: '#fff',
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    borderWidth: 1,
-    borderColor: '#ddd',
-  },
-});
+})
+
