@@ -1,10 +1,7 @@
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Text, View, StyleSheet, Pressable } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import MoodOptions from "../../components/moodlog/MoodOptions";
-import AddButton from "../../components/TaskButton";
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { buildInterval, formatDateTime, timestampToDate } from '../../utils/formatTime';
 import AddEntryComponent from "../../components/moodlog/AddEntryComponent";
 import CustomMoodComponent from "../../components/moodlog/CustomMoodComponent";
 
@@ -28,7 +25,7 @@ export default function CreateMood() {
             <MoodOptions selectMood = {setSelectedMood} horizontal={false}/>
 
             {/* user can add their own mood */}
-            <CustomMoodComponent selectMood = {selectedMood}/>
+            <CustomMoodComponent/>
 
             {/* submit button */}
             <AddEntryComponent selectMood = {selectedMood}/>

@@ -1,13 +1,15 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, TextInput, TouchableOpacity,} from 'react-native';
-import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
+import React, { useCallback, useState } from 'react';
+import { Alert,TouchableOpacity,} from 'react-native';
+import { initializeLevel} from '../../services/LevelService';
 import { createMoodLog, getAllMoodLogs, getAllMoods, getMoodIDByName} from '../../services/MoodService';
 import MoodOptions from "./MoodOptions";
 import AddButton from "../../components/TaskButton";
 import { Href, useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
+
 
 
 
@@ -49,7 +51,8 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
     };
 
     // loading data
-    useEffect(() => {
+    useFocusEffect(
+      useCallback(() => {
       const initAndLoadData = async () => {
         try {
           await initializeLevel(db);
@@ -62,7 +65,8 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
       };
 
       initAndLoadData();
-    }, [db]);
+    }, [db])
+  );
 
 
     // When the add button is pressed, it should update the db
@@ -94,7 +98,7 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
         <SafeAreaView style={moodStyle.Container}>
             <View style={styles.section}>
             <TouchableOpacity
-                style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]} onPress={async () => {await handleAddMoodLog(); await displayLoadAllData(); router.push(".././mood");}}>
+                style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]} onPress={async () => {await handleAddMoodLog(); router.push(".././mood");}}>
                 <Text style={styles.buttonText}>Add Mood</Text>
             </TouchableOpacity>
             </View>

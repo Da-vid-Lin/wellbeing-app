@@ -16,7 +16,7 @@ id: number;
 name: string;
 }; 
 
-export default function CustomMoodComponent({selectMood}:{selectMood: MoodType | null}){
+export default function CustomMoodComponent(){
     type MoodLogType = {
     id: number;
     moodId: number;
@@ -28,7 +28,6 @@ export default function CustomMoodComponent({selectMood}:{selectMood: MoodType |
     const router = useRouter();
     const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
     const [moods, setMoods] = useState<MoodType[]>([]);  
-    const [moodLogInput, setMoodLogInput] = useState('');
     const [moodInput, setMoodInput] = useState('');
     
     // 
@@ -98,7 +97,7 @@ export default function CustomMoodComponent({selectMood}:{selectMood: MoodType |
             />
             <TouchableOpacity
             style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
-            onPress={handleAddMood}>
+            onPress={async () => {await handleAddMood(); router.push("./createMood");}}>
             <Text style={styles.buttonText}>Add Custom Mood</Text>
             </TouchableOpacity>
         </View>
