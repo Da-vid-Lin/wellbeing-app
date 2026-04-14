@@ -2,8 +2,9 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { getAllRoutines, markRoutine } from '../services/RoutineService';
+import { getAllSchedules } from '../services/ScheduleService';
 import AddButton from './AddButton';
 
 type RoutineRow = {
@@ -19,69 +20,152 @@ type RoutineRow = {
     scheduleName: string | null;
 };
 
+type ScheduleRow = {
+    id: number;
+    name: string;
+    marked: number;
+};
+
+type ScheduleGroup = {
+    scheduleId: number | null;
+    scheduleName: string;
+    routines: RoutineRow[];
+};
+
 export default function RoutineDisplay() {
     const db = useSQLiteContext();
     const router = useRouter();
 
-    const [routines, setRoutines] = useState<RoutineRow[]>([]);
+    const [groups, setGroups] = useState<ScheduleGroup[]>([]);
 
     // Loads again everytime db is updated or page comes back into focus, fetches all data from db
     useFocusEffect(
         useCallback(() => {
-            async function loadRoutines() {
-                const result = await getAllRoutines(db) as RoutineRow[];
-                setRoutines(result);
-            }
+            async function loadData() {
+                const routines = await getAllRoutines(db) as RoutineRow[];
+                const schedules = await getAllSchedules(db) as ScheduleRow[];
 
-            loadRoutines();
+                // Build a "group" for each schedule
+                const scheduleGroups: ScheduleGroup[] = schedules.map((schedule) => {
+
+                    // Finds all routines inside of 
+                    const routinesInSchedule = routines.filter(
+                        (routine) => routine.scheduleId === schedule.id
+                    );
+
+                    return {
+                        scheduleId: schedule.id,
+                        scheduleName: schedule.name,
+                        routines: routinesInSchedule,
+                    };
+                });
+
+                // Create a group for scheduleless routines
+                const unscheduled = routines.filter((r) => r.scheduleId === null);
+                if (unscheduled.length > 0) {
+                    scheduleGroups.push({
+                        scheduleId: null,
+                        scheduleName: 'No Schedule',
+                        routines: unscheduled,
+                    });
+                }
+
+                setGroups(scheduleGroups);
+            }
+            loadData();
         }, [db])
     );
 
-    // Marks a routine as done or not
     async function handleMarkRoutine(id: number, currentMarked: number) {
         await markRoutine(db, id, currentMarked === 0);
-        const result = await getAllRoutines(db) as RoutineRow[];
-        setRoutines(result);
+        const routines = await getAllRoutines(db) as RoutineRow[];
+        const schedules = await getAllSchedules(db) as ScheduleRow[];
+
+        const scheduleGroups: ScheduleGroup[] = schedules.map((schedule) => ({
+            scheduleId: schedule.id,
+            scheduleName: schedule.name,
+            routines: routines.filter((r) => r.scheduleId === schedule.id),
+        }));
+
+        const unscheduled = routines.filter((r) => r.scheduleId === null);
+        if (unscheduled.length > 0) {
+            scheduleGroups.push({
+                scheduleId: null,
+                scheduleName: 'No Schedule',
+                routines: unscheduled,
+            });
+        }
+
+        setGroups(scheduleGroups);
     }
 
-    // Creates a button for every routine that exists
-    function createRoutineBlock({ item }: { item: RoutineRow }) {
+    function countCompleteSchedules(): string {
+        const withRoutines = groups.filter((g) => g.routines.length > 0);
+        const complete = withRoutines.filter((g) =>
+            g.routines.every((r) => r.marked === 1)
+        ).length;
+        return `${complete}/${withRoutines.length}`;
+    }
+
+    function renderRoutineRow(item: RoutineRow) {
         return (
             <Pressable
+                key={item.id}
                 style={({ pressed }) => [styles.row, pressed && styles.pressed]}
                 onPress={() => router.push({ pathname: '/routines/editRoutine', params: { id: item.id } })}
             >
                 <View style={styles.rowInfo}>
-                    <Text style={styles.rowName}>{item.name}
-                        <Text style={styles.rowSchedule}>{item.scheduleName ? `   (${item.scheduleName})` : ""}</Text>
-                    </Text> 
+                    <Text style={styles.rowName}>{item.name}</Text>
                     {item.description && (
                         <Text style={styles.rowDescription}>{item.description}</Text>
                     )}
                 </View>
                 <Pressable
-                    style={({ pressed }) => [styles.completeBtn, item.marked === 1 && styles.completeBtnDone, pressed && styles.pressed]}
+                    style={({ pressed }) => [
+                        styles.completeBtn,
+                        item.marked === 1 && styles.completeBtnDone,
+                        pressed && styles.pressed,
+                    ]}
                     onPress={() => handleMarkRoutine(item.id, item.marked)}
                 >
-                    <Text style={styles.completeBtnText}>{item.marked === 1 ? 'Done' : 'Complete'}</Text>
+                    <Text style={styles.completeBtnText}>
+                        {item.marked === 1 ? '☑' : '☐'}
+                    </Text>
                 </Pressable>
             </Pressable>
+        );
+    }
+
+    function renderScheduleGroup(group: ScheduleGroup) {
+        const completed = group.routines.filter((r) => r.marked === 1).length;
+        const total = group.routines.length;
+
+        return (
+            <View key={group.scheduleId ?? 'unscheduled'} style={styles.scheduleGroup}>
+                <View style={styles.scheduleHeader}>
+                    <Text style={styles.scheduleName}>{group.scheduleName}</Text>
+                    <Text style={styles.scheduleCounter}>{completed}/{total}</Text>
+                </View>
+                {group.routines.map(renderRoutineRow)}
+            </View>
         );
     }
 
     return (
         <View style={styles.section}>
             <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Routines</Text>
-                <Text style={styles.counter}>{routines.filter(r => r.marked === 1).length}/{routines.length}</Text>
+                <Text style={styles.sectionTitle}>Schedules</Text>
+                <Text style={styles.counter}>{countCompleteSchedules()}</Text>
             </View>
-            <FlatList
-                style={styles.list} 
-                data={routines}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={createRoutineBlock}
-                ListEmptyComponent={<Text style={styles.empty}>No routines yet.</Text>}
-            />
+
+            {/* Shcedules */}
+            <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false}>
+                {groups.length === 0 ? 
+                    <Text style={styles.empty}>No routines yet.</Text>
+                    : groups.map(renderScheduleGroup)
+                }
+            </ScrollView>
+
             <AddButton label="+ New Routine" route="/routines/createRoutine" />
         </View>
     );
@@ -100,22 +184,18 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 2 },
         elevation: 2,
     },
-    sectionTitle: {
-        fontSize: 18,
-        fontWeight: '700',
-        color: '#1B5E8B',
-    },
-    list: {
-        flex: 1,
-    },
-    pressed: {
-        opacity: 0.7,
-    },
+
+    // Top header
     sectionHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: 8,
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#1B5E8B',
     },
     counter: {
         fontSize: 18,
@@ -123,38 +203,69 @@ const styles = StyleSheet.create({
         color: '#6B8CAE',
     },
 
-    // Rows
+    // Scroll area
+    scrollArea: {
+        flex: 1,
+    },
+
+    // Schedule group
+    scheduleGroup: {
+        marginBottom: 12,
+        borderRadius: 10,
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: '#D0DDE8',
+        borderLeftWidth: 4,
+        borderLeftColor: '#1B5E8B',
+    },
+    scheduleHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 10,
+        paddingVertical: 10,
+        backgroundColor: '#1B5E8B',
+    },
+    scheduleName: {
+        fontSize: 14,
+        fontWeight: '700',
+        color: '#FFFFFF',
+    },
+    scheduleCounter: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: '#DFF0FF',
+    },
+
+    // Routine rows
     row: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingVertical: 10,
-        paddingHorizontal: 8,
-        borderBottomWidth: 1,
-        borderBottomColor: '#E8EEF3',
-    },
-    rowName: {
-        fontSize: 15,
-        color: '#1A2B3C',
-        flex: 1,
-        marginRight: 8,
+        paddingHorizontal: 10,
+        borderTopWidth: 1,
+        borderTopColor: '#E8EEF3',
+        backgroundColor: '#FFFFFF',
     },
     rowInfo: {
         flex: 1,
         marginRight: 8,
     },
+    rowName: {
+        fontSize: 14,
+        color: '#1A2B3C',
+    },
     rowDescription: {
-        fontSize: 13,
+        fontSize: 12,
         color: '#6B8CAE',
         marginTop: 2,
     },
-    rowSchedule: {
-        fontSize: 12,
-        color: '#9EB3C8',
-        marginTop: 2,
+    pressed: {
+        opacity: 0.7,
     },
 
-    // Buttons
+    // Complete button
     completeBtn: {
         backgroundColor: '#1B5E8B',
         paddingHorizontal: 12,
@@ -166,9 +277,10 @@ const styles = StyleSheet.create({
     },
     completeBtnText: {
         color: '#FFFFFF',
-        fontSize: 13,
+        fontSize: 16,
         fontWeight: '600',
     },
+
     empty: {
         textAlign: 'center',
         color: '#9EB3C8',

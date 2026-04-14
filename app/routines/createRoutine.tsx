@@ -83,10 +83,6 @@ export default function CreateRoutineScreen() {
             missing.push('Please select an end time.')
         }
 
-        if (!scheduleId) {
-            missing.push('Please select a schedule.')
-        }
-
         if (days === '0' && hours === '0' && mins === '0') {
             missing.push('Please enter an interval.')
         }
@@ -107,7 +103,7 @@ export default function CreateRoutineScreen() {
         const interval = buildInterval(days, hours, mins);
         await createRoutine(db, name.trim(), start!.toString(), end!.toString(), interval, scheduleId, description.trim() || undefined);
         resetSchedule(dispatch);
-        router.replace('/(tabs)/tasks');
+        router.replace('/(tabs)/routines');
     }
 
     return (

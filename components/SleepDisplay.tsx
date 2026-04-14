@@ -3,7 +3,7 @@ import { formatDateTime, timestampToDate } from '@/utils/formatTime';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import AddButton from './AddButton';
 
@@ -27,11 +27,11 @@ export default function SleepDisplay(){
 
     const [goalsMetWeek, setGoalsMetWeek] = useState(0);
 
-    const loadSleepLogs = async () => {
+    const loadSleepLogs = useCallback(async () => {
         const allSleepLogs = (await getAllSleepLogs(db) as SleepLogType[]);
-        allSleepLogs.sort(function(a,b){return b.sleepTime - a.sleepTime})
+        allSleepLogs.sort((a, b) => b.sleepTime - a.sleepTime);
         setSleepLogs(allSleepLogs);
-    }
+    }, [db]);
 
     const startEditLog = (log: SleepLogType) => {
         setEditingLogId(log.id);
@@ -85,7 +85,7 @@ export default function SleepDisplay(){
             await deleteSleepLog(db, id)
             await loadSleepLogs();
         } catch (err){
-            Alert.alert('Error deleting');
+            Alert.alert(err + 'Error deleting');
         }
         
     }
@@ -169,26 +169,25 @@ export default function SleepDisplay(){
         return totalMins - calcSleepHours(sleepTime,wakeTime)*60 
     } 
 
-    const sleepGoalMet = (sleepTime:number, wakeTime:number) => {
-        return calcSleepHours(sleepTime,wakeTime) >= hoursSleepGoal;
-    }
+    const sleepGoalMet = useCallback((sleepTime: number, wakeTime: number) => {
+        return calcSleepHours(sleepTime, wakeTime) >= hoursSleepGoal;
+    }, [hoursSleepGoal]);
 
-    const getSleepLogsPastWeek = async () => {
+    const getSleepLogsPastWeek = useCallback(async () => {
         const lastWeek = Date.now() - 7 * 24 * 60 * 60 * 1000;
-        const weekSleepLogs = (await getSleepLogsByDateRange(db, lastWeek, Date.now()) as SleepLogType[]);
-        return weekSleepLogs; 
-    }
+        return await getSleepLogsByDateRange(db, lastWeek, Date.now()) as SleepLogType[];
+    }, [db]);
 
-    const countSleepGoalsMetInWeek = async () => {
+    const countSleepGoalsMetInWeek = useCallback(async () => {
         const weekSleepLogs = await getSleepLogsPastWeek();
         let count = 0;
-        for (let i = 0; i < weekSleepLogs.length; i++){
-            if (sleepGoalMet(weekSleepLogs[i].sleepTime, weekSleepLogs[i].wakeTime)){
+        for (let i = 0; i < weekSleepLogs.length; i++) {
+            if (sleepGoalMet(weekSleepLogs[i].sleepTime, weekSleepLogs[i].wakeTime)) {
                 count++;
             }
         }
         setGoalsMetWeek(count);
-    }
+    }, [getSleepLogsPastWeek, sleepGoalMet]);
 
     useEffect(() => {
         const initAndLoadData = async () => {
@@ -196,13 +195,13 @@ export default function SleepDisplay(){
                 await loadSleepLogs();
             }
             catch (err){
-                Alert.alert("Error")
+                Alert.alert(err + "Error")
             }
         }
 
         initAndLoadData();
         countSleepGoalsMetInWeek();
-    }, [db, countSleepGoalsMetInWeek]);
+    }, [db, loadSleepLogs, countSleepGoalsMetInWeek]);
 
     return(
         <ScrollView style={styles.container}>

@@ -59,8 +59,13 @@ export async function markSchedule(
 }
 
 export async function deleteSchedule(db: Database, id: number): Promise<number> {
+    await db.runAsync(
+        'UPDATE routine SET scheduleId = NULL WHERE scheduleId = ?',
+        [id]
+    );
     const result = await db.runAsync(
-        'DELETE FROM schedule WHERE id = ?', [id]
+        'DELETE FROM schedule WHERE id = ?',
+        [id]
     );
     return result.changes;
 }

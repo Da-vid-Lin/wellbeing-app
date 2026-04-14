@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import UnlockJournal from "@/app/journal/UnlockJournal";
+import UnlockJournal from "@/app/journal/unlockJournal";
 import JournalEntryList from "@/components/journal/JournalEntryList";
 import { setIsAuth, useJournalContext } from "@/context/JournalContext";
 

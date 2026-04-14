@@ -1,5 +1,5 @@
 import { ScrollView } from 'react-native';
-import TaskDisplay from "../../components/viewTasks";
+import TaskDisplay from "../../components/ViewTasks";
 
 export default function TabLayout() {
     return (
