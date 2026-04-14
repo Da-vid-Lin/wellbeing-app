@@ -44,7 +44,7 @@ export default function JournalEntryList() {
                 onPress={() => router.push({ pathname: '/journal/editJournalEntry', params: { id: item.id } })}
             >
                 <Text style={styles.rowName}>{item.title}</Text>
-                <Text style={styles.rowDesc}>Created at: {date.toUTCString()}</Text>
+                <Text style={styles.rowDesc}>Created at: {date.toLocaleString()}</Text>
             </Pressable>
         );
     }
