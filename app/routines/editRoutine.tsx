@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { resetSchedule, setSchedule, useRoutineForm } from '../../context/RoutineFormContext';
 import { deleteRoutine, getRoutine, updateRoutine } from '../../services/RoutineService';
 import { getSchedule } from '../../services/ScheduleService';
 import { buildInterval, formatDateTime, parseInterval, timestampToDate } from '../../utils/formatTime';
@@ -28,6 +29,7 @@ export default function RoutineDetailScreen() {
     const { id } = useLocalSearchParams();
     const db = useSQLiteContext();
     const router = useRouter();
+    const { state, dispatch } = useRoutineForm();
 
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
@@ -36,7 +38,6 @@ export default function RoutineDetailScreen() {
     const [days, setDays] = useState('0');
     const [hours, setHours] = useState('0');
     const [mins, setMins] = useState('0');
-    const [scheduleName, setScheduleName] = useState<string | null>(null);
 
     // Load routine and updates everytime db is updated
     useEffect(() => {
@@ -54,14 +55,16 @@ export default function RoutineDetailScreen() {
             setHours(parsed.hours);
             setMins(parsed.mins);
 
-            // Load linked schedule name if there is one
+            // Load linked schedule into context if there is one
             if (routine.scheduleId) {
                 const schedule = await getSchedule(db, routine.scheduleId) as ScheduleRow | null;
-                setScheduleName(schedule?.name || null);
+                if (schedule) setSchedule(dispatch, schedule.id, schedule.name);
+            } else {
+                resetSchedule(dispatch);
             }
         }
         load();
-    }, [db,id]);
+    }, [db, id, dispatch]);
 
     // Allows user to select start date then time which is stored as a unix time stamp
     function openStartPicker() {
@@ -113,20 +116,29 @@ export default function RoutineDetailScreen() {
             Alert.alert('Validation', 'Please enter a routine name.');
             return;
         }
-
         if (days === '0' && hours === '0' && mins === '0') {
             Alert.alert('Validation', 'Please enter an interval.');
             return;
         }
-
         const interval = buildInterval(days, hours, mins);
-        await updateRoutine(db, Number(id), name.trim(), start.toString(), end.toString(), interval, description.trim());
+        await updateRoutine(
+            db,
+            Number(id),
+            name.trim(),
+            start.toString(),
+            end.toString(),
+            interval,
+            description.trim() || undefined,
+            state.scheduleId,
+        );
+        resetSchedule(dispatch);
         router.back();
     }
 
     // Deletes a routine bing bong bye bye 
     async function handleDelete() {
         await deleteRoutine(db, Number(id));
+        resetSchedule(dispatch);
         router.back();
     }
 
@@ -135,13 +147,6 @@ export default function RoutineDetailScreen() {
         <Stack.Screen options={{ title: 'Edit Routine' }} />
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <Text style={styles.title}>Edit Routine</Text>
-
-            {/* Schedule Section */}
-            {scheduleName && (
-                <View style={styles.scheduleBadge}>
-                    <Text style={styles.scheduleBadgeText}>{scheduleName}</Text>
-                </View>
-            )}
 
             {/* Name Section */}
             <Text style={styles.label}>Name</Text>
@@ -166,8 +171,8 @@ export default function RoutineDetailScreen() {
 
             {/* Start Time Section */}
             <Text style={styles.label}>Start</Text>
-            <Pressable 
-                style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]} 
+            <Pressable
+                style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
                 onPress={openStartPicker}
             >
                 <Text style={styles.timePickerText}>{formatDateTime(start)}</Text>
@@ -175,8 +180,8 @@ export default function RoutineDetailScreen() {
 
             {/* End Time Section */}
             <Text style={styles.label}>End</Text>
-            <Pressable 
-                style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]} 
+            <Pressable
+                style={({ pressed }) => [styles.timePicker, pressed && styles.pressed]}
                 onPress={openEndPicker}
             >
                 <Text style={styles.timePickerText}>{formatDateTime(end)}</Text>
@@ -220,6 +225,27 @@ export default function RoutineDetailScreen() {
                 </View>
             </View>
 
+            {/* Schedule Section */}
+            <Text style={styles.label}>Schedule</Text>
+            <View style={styles.scheduleRow}>
+                <Pressable
+                    style={({ pressed }) => [styles.scheduleBtn, pressed && styles.pressed]}
+                    onPress={() => router.push('/routines/selectSchedule')}
+                >
+                    <Text style={styles.scheduleBtnText}>
+                        {state.scheduleName ? state.scheduleName : 'No Schedule'}
+                    </Text>
+                </Pressable>
+                {state.scheduleId && (
+                    <Pressable
+                        style={({ pressed }) => [styles.removeScheduleBtn, pressed && styles.pressed]}
+                        onPress={() => resetSchedule(dispatch)}
+                    >
+                        <Text style={styles.removeScheduleBtnText}>✕</Text>
+                    </Pressable>
+                )}
+            </View>
+
             {/* Submit Button */}
             <Pressable style={({ pressed }) => [styles.saveBtn, pressed && styles.pressed]} onPress={handleSave}>
                 <Text style={styles.saveBtnText}>Save Changes</Text>
@@ -250,20 +276,8 @@ const styles = StyleSheet.create({
         color: '#1B5E8B',
         marginBottom: 16,
     },
-
-    // Schedule badge
-    scheduleBadge: {
-        backgroundColor: '#DFF0FF',
-        borderRadius: 8,
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        alignSelf: 'flex-start',
-        marginBottom: 16,
-    },
-    scheduleBadgeText: {
-        color: '#1B5E8B',
-        fontWeight: '600',
-        fontSize: 13,
+    pressed: {
+        opacity: 0.7,
     },
 
     // Labels and inputs
@@ -288,11 +302,8 @@ const styles = StyleSheet.create({
         height: 80,
         textAlignVertical: 'top',
     },
-    pressed: {
-        opacity: 0.7,
-    },
 
-    // Time picker button
+    // Time picker
     timePicker: {
         backgroundColor: '#FFFFFF',
         borderRadius: 10,
@@ -306,7 +317,7 @@ const styles = StyleSheet.create({
         color: '#1A2B3C',
     },
 
-    // Interval row
+    // Interval
     intervalRow: {
         flexDirection: 'row',
         gap: 10,
@@ -331,6 +342,39 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: '#6B8CAE',
         marginTop: 4,
+    },
+
+    // Schedule
+    scheduleRow: {
+        flexDirection: 'row',
+        gap: 8,
+        alignItems: 'center',
+    },
+    scheduleBtn: {
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 10,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
+        borderWidth: 1,
+        borderColor: '#D0DDE8',
+    },
+    scheduleBtnText: {
+        fontSize: 15,
+        color: '#1A2B3C',
+    },
+    removeScheduleBtn: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 10,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
+        borderWidth: 1,
+        borderColor: '#C0392B',
+    },
+    removeScheduleBtnText: {
+        color: '#C0392B',
+        fontWeight: '700',
+        fontSize: 15,
     },
 
     // Buttons
