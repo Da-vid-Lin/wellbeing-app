@@ -1,10 +1,10 @@
-import { ScrollView, StyleSheet, Text, View, Pressable, ActivityIndicator, Alert, TextInput, TouchableOpacity,} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useEffect, useState } from 'react';
-import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, } from '../../services/MoodService';
-import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../../services/TaskService';
+import React, { useCallback, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { initializeLevel } from '../../services/LevelService';
+import { getAllMoodLogs, getAllMoods } from '../../services/MoodService';
 import HomeMoodButton from "../HomeMoodButton";
 
 type moodProps = {
@@ -36,35 +36,38 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
 
     const db = useSQLiteContext();
 
-    // loading data
-    const loadAllData = async () => {
-        const allMoods = (await getAllMoods(db)) as MoodType[];
-        const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
-    
-        setMoods(allMoods);
-        setMoodLogs(allMoodLogs);
-        //should reload each time
-        setLoading(true);
-    };
-
     // loading
-    useEffect(() => {
+    useFocusEffect(
+      useCallback(() => {
+
+        // loading data
+        const loadAllData = async () => {
+            const allMoods = (await getAllMoods(db)) as MoodType[];
+            const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+        
+            setMoods(allMoods);
+            setMoodLogs(allMoodLogs);
+
+            //should reload each time
+            setLoading(true);
+        };
         const initAndLoadData = async () => {
-        try {
-            await initializeLevel(db);
-            await loadAllData();
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error occurred');
-        } finally {
-            setLoading(false);
-        }
+            try {
+                await initializeLevel(db);
+                await loadAllData();
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'Unknown error occurred');
+            } finally {
+                setLoading(false);
+            }
         };
 
         initAndLoadData();
-    }, [db]);
-
+    }, [db])
+    );
+    
     // sizing if vertical or horizontal
-    var height = 400;
+    let height = 400;
     if (horizontal){
         height = 100
     }

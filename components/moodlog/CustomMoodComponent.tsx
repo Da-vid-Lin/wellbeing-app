@@ -1,13 +1,12 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, TextInput, TouchableOpacity,} from 'react-native';
-import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getAllMoods, getMoodIDByNameCreateOtherwise, getMoodIDByName} from '../../services/MoodService';
-import MoodOptions from "./MoodOptions";
-import AddButton from "../../components/TaskButton";
-import { Href, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { useRouter } from 'expo-router';
+import { initializeLevel } from '../../services/LevelService';
+import { getAllMoodLogs, getMoodIDByNameCreateOtherwise } from '../../services/MoodService';
 
 
 
@@ -40,26 +39,33 @@ export default function CustomMoodComponent({selectMood}:{selectMood: MoodType |
     const db = useSQLiteContext();
 
     const loadAllData = async () => {
-        const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
-    
-        setMoodLogs(allMoodLogs);
+      const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+      setMoodLogs(allMoodLogs);
     };
 
-    useEffect(() => {
+
+    useFocusEffect(
+      useCallback(() => {
+
+        const loadAllData = async () => {
+          const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+          setMoodLogs(allMoodLogs);
+        };
+
         const initAndLoadData = async () => {
-        try {
-            await initializeLevel(db);
-            await loadAllData();
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error occurred');
-        } finally {
-            setLoading(false);
-        }
+          try {
+              await initializeLevel(db);
+              await loadAllData();
+          } catch (err) {
+              setError(err instanceof Error ? err.message : 'Unknown error occurred');
+          } finally {
+              setLoading(false);
+          }
         };
 
         initAndLoadData();
-    }, [db]);
-
+      }, [db])
+    );
     
     // Run on add mood button, validates input and calls database
     const handleAddMood = async () => {
@@ -79,30 +85,6 @@ export default function CustomMoodComponent({selectMood}:{selectMood: MoodType |
         setError(err instanceof Error ? err.message : 'Failed to add mood');
     }
     };
-
-
-    // Run on add mood log button, valdiates mood and calls database
-    const handleAddMoodLog = async () => {
-      if (selectMood===null) {
-        Alert.alert('Please choose a mood');
-        return;
-      }
-
-      try {
-        const moodResult = await getMoodIDByName(db, selectMood.name);
-        await createMoodLog(db, moodResult.id);
-        await loadAllData();
-        await initializeLevel(db);
-        await loadAllData();
-        console.log(selectMood.name+" mood added");
-        setMoodLogInput('');
-        setError(null);
-        await initializeLevel(db);
-        await loadAllData();
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to add mood');
-      }
-    }
     
     return(
         <SafeAreaView style={moodStyle.Container}>

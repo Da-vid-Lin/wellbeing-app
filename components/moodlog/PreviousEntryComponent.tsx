@@ -1,12 +1,10 @@
+import { useFocusEffect } from '@react-navigation/native';
+import { useSQLiteContext } from 'expo-sqlite';
+import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useSQLiteContext } from 'expo-sqlite';
-import React, { useEffect, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
-import { ActivityIndicator, Alert, TextInput, TouchableOpacity,} from 'react-native';
-import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, } from '../../services/MoodService';
-import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../../services/TaskService';
+import { initializeLevel } from '../../services/LevelService';
+import { getAllMoodLogs, getAllMoods } from '../../services/MoodService';
 
 export default function PreviousEntryComponent(){
     type MoodLogType = {
@@ -32,29 +30,30 @@ export default function PreviousEntryComponent(){
 
     const db = useSQLiteContext();
 
+    useFocusEffect(
+      useCallback(() => {
+        async function loadAllData() {
+          const allMoods = (await getAllMoods(db)) as MoodType[];
+          const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+      
+          setMoods(allMoods);
+          setMoodLogs(allMoodLogs);
+        };
 
-    const loadAllData = async () => {
-        const allMoods = (await getAllMoods(db)) as MoodType[];
-        const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
-    
-        setMoods(allMoods);
-        setMoodLogs(allMoodLogs);
-    };
-
-    useEffect(() => {
-        const initAndLoadData = async () => {
-        try {
-            await initializeLevel(db);
-            await loadAllData();
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error occurred');
-        } finally {
-            setLoading(false);
-        }
+        async function initAndLoadData() {
+          try {
+              await initializeLevel(db);
+              await loadAllData();
+          } catch (err) {
+              setError(err instanceof Error ? err.message : 'Unknown error occurred');
+          } finally {
+              setLoading(false);
+          }
         };
 
         initAndLoadData();
-    }, [db]);
+      }, [db])
+    );
     
     return(
         <SafeAreaView style={moodStyle.Container}>
