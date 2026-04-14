@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter, Stack } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -123,9 +123,9 @@ export default function TasksScreen() {
     }
 
     return (
+        <>
+        <Stack.Screen options={{title:"Create Task"}}/>
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-            <Text style={styles.title}>Task Backend Test</Text>
-            <Text style={styles.subtitle}>Create tasks from `TaskService`.</Text>
 
             {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
 
@@ -159,6 +159,7 @@ export default function TasksScreen() {
                 </View>
             </View>
         </ScrollView>
+        </>
     );
 }
 
@@ -215,6 +216,7 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         borderRadius: 10,
         alignItems: 'center',
+        marginVertical:5,
     },
     smallButton: {
         paddingVertical: 10,

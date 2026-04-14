@@ -1,5 +1,5 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
@@ -148,6 +148,8 @@ export default function EditTaskScreen() {
     }
 
     return (
+        <>
+        <Stack.Screen options={{title:"Edit Task"}}/>
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <Text style={styles.title}>Edit Task</Text>
 
@@ -218,6 +220,7 @@ export default function EditTaskScreen() {
             </Pressable> 
 
         </ScrollView>
+        </>
     );
 }
 

@@ -147,8 +147,6 @@ export default function TasksScreen() {
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-            <Text style={styles.title}>Task Backend Test</Text>
-            <Text style={styles.subtitle}>Read and look up tasks from `TaskService`.</Text>
 
             {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
 
