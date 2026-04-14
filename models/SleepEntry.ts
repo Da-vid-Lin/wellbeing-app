@@ -28,10 +28,6 @@ export default class SleepEntry extends LogEntry {
         this.comment = comment;
     }
 
-    public delete(): void {
-        // Need to finish
-    }
-
     public getDate(): Date { 
         return this.date; 
     }
@@ -47,11 +43,17 @@ export default class SleepEntry extends LogEntry {
     public getComment(): string { 
         return this.comment;
     }
+    
     /*
     public isGoalMet(): boolean { 
         // Need to finish - i think sleepgoal should be singleton w static methods (annie)
         // note: maybe ideal to set threshold that sleep/wake times are acceptable? eg. 15 mins before/after goal times
+
+        // check if sleepgoal exists
         
+        // 
+        var goal = SleepGoal.getInstance();
+
         if (this.sleepTime <= SleepGoal.getSleepTimeGoal() && this.wakeTime >= SleepGoal.getWakeTimeGoal){
             return true
         }
@@ -60,4 +62,5 @@ export default class SleepEntry extends LogEntry {
         }
     }
     */
+    
 }

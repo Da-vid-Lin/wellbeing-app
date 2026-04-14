@@ -4,7 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getAllTasks } from '../services/TaskService';
-import AddButton from './TaskButton';
+import AddButton from './AddButton';
 
 type TaskRow = {
     id: number;
