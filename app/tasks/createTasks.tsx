@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import * as SQLite from 'expo-sqlite';
+import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
@@ -30,7 +30,7 @@ type TaskRow = {
 
 export default function TasksScreen() {
     const router = useRouter();
-    const [db, setDb] = useState<SQLite.SQLiteDatabase | null>(null);
+    const db = useSQLiteContext();
     const [tasks, setTasks] = useState<TaskRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -40,17 +40,15 @@ export default function TasksScreen() {
     const [taskDescription, setTaskDescription] = useState('');
     const [lookupTask, setLookupTask] = useState<TaskRow | null>(null);
 
-    const loadTasks = async (database: SQLite.SQLiteDatabase) => {
-        const allTasks = (await getAllTasks(database)) as TaskRow[];
+    const loadTasks = async () => {
+        const allTasks = (await getAllTasks(db)) as TaskRow[];
         setTasks(allTasks);
     };
 
     useEffect(() => {
         const init = async () => {
             try {
-                const database = await initializeDatabase();
-                setDb(database);
-                await loadTasks(database);
+                await loadTasks();
             } catch (err) {
                 setError(err instanceof Error ? err.message : 'Failed to load task maker');
             } finally {
@@ -67,7 +65,7 @@ export default function TasksScreen() {
                 return;
             }
 
-            loadTasks(db);
+            loadTasks();
 
             if (lookupTask?.id) {
                 getTask(db, lookupTask.id).then((task) => {
@@ -98,7 +96,7 @@ export default function TasksScreen() {
             setTaskName('');
             setTaskDescription('');
             setError(null);
-            await loadTasks(db);
+            await loadTasks();
             router.push({
                 pathname: '/(tabs)/tasks',
             });

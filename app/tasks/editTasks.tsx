@@ -1,9 +1,8 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as SQLite from 'expo-sqlite';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
-import { initializeDatabase } from '../../services/CreateDatabase';
 import { deleteTask, getAllTasks, getTask, updateTask } from '../../services/TaskService';
 import { formatDateTime, timestampToDate } from '../../utils/formatTime';
 
@@ -19,8 +18,8 @@ type TaskRow = {
 export default function EditTaskScreen() {
     const { id } = useLocalSearchParams();
     const router = useRouter();
+    const db = useSQLiteContext();
     const [tasks, setTasks] = useState<TaskRow[]>([]);
-    const [db, setDb] = useState<SQLite.SQLiteDatabase | null>(null);
     const [error, setError] = useState<string | null>(null);
     
 
@@ -31,8 +30,8 @@ export default function EditTaskScreen() {
 
 
 
-    const loadTasks = async (database: SQLite.SQLiteDatabase) => {
-        const allTasks = (await getAllTasks(database)) as TaskRow[];
+    const loadTasks = async () => {
+        const allTasks = (await getAllTasks(db)) as TaskRow[];
         setTasks(allTasks);
     };
 
@@ -51,10 +50,8 @@ export default function EditTaskScreen() {
     // Open and update task when db loads in
     useEffect(() => {
         async function load() {
-            const database = await initializeDatabase();
-            setDb(database);
 
-            const task = await getTask(database, Number(id)) as TaskRow | null;
+            const task = await getTask(db, Number(id)) as TaskRow | null;
             if (!task) return;
 
             setTaskName(task.name);
@@ -81,7 +78,8 @@ export default function EditTaskScreen() {
             Number(id),
             taskName.trim(),
             taskDescription.toString(),
-            taskCompletionDateInput === 0 ? undefined : taskCompletionDateInput
+            taskCompletionDateInput === 0 ? undefined : taskCompletionDateInput,
+            taskCompletionDateInput ? true : false
         );
         router.push({
             pathname: '/(tabs)/tasks',
@@ -100,7 +98,7 @@ export default function EditTaskScreen() {
                 onPress: async () => {
                     try {
                         await deleteTask(db, Number(id));
-                        await loadTasks(db);
+                        await loadTasks();
                         if (lookupTask?.id === Number(id)) {
                             setLookupTask(null);
                         }
@@ -181,7 +179,7 @@ export default function EditTaskScreen() {
                 onPress={openCompletionDatePicker}
                 // placeholder="Completion Date (optional)"
             >
-                <Text style={styles.timePickerText}>{formatDateTime(taskCompletionDateInput)}</Text>
+                <Text style={styles.timePickerText}>{taskCompletionDateInput ? formatDateTime(taskCompletionDateInput) : 'Not completed'}</Text>
             </Pressable> 
 
             {/* <TextInput
