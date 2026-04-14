@@ -6,7 +6,8 @@ export default class Task {
     private description: string;
     private completionDate: Date;
     private marked: boolean;
-    private static tasks: Task[];
+    private static nextId: number = 0;
+    private static tasks: Task[] = [];
 
     public constructor(id: number, name: string, description: string, completionDate: Date) {
         this.id = id;
@@ -14,20 +15,23 @@ export default class Task {
         this.description = description;
         this.completionDate = completionDate;
         this.marked = false;
-        Task.tasks = [];
     }
 
     // Methods
     public edit(name: string, description: string, completionDate: Date): void {
-        // Need to finish
+        this.name = name;
+        this.description = description;
+        this.completionDate = completionDate;
+        return;
     }
 
     public remove(): void {
-        // Need to finish
+        Task.tasks = Task.tasks.filter(task => task != this);
+        return;
     }
 
     public markComplete(): void {
-        // Need to finish
+        this.marked = true;
     }
 
     public createNotification(): void {
@@ -58,8 +62,16 @@ export default class Task {
         return this.tasks; 
     }
 
+    static incrementNextId() : void {
+        Task.nextId+=1;
+        return;
+    }
+
     static createTask(name: string, description: string, completionDate: Date): Task { 
-        // Need to finish
-        return undefined!; 
+        // Creates and returns a new task object, increments 
+        const task = new Task(Task.nextId, name, description, completionDate)
+        Task.tasks.push(task); // add to task array
+        Task.incrementNextId();
+        return task;
     }
 }

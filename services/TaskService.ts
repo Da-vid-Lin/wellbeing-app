@@ -9,12 +9,11 @@ export async function createTask(
     db: Database,
     name: string,
     description?: string,
-    completionDate?: number,
     marked: boolean = false
 ): Promise<number> {
     const result = await db.runAsync(
-        'INSERT INTO task (name, description, completionDate, marked, createdAt) VALUES (?, ?, ?, ?, ?)',
-        [name, description || null, completionDate || null, marked ? 1 : 0, Date.now()]
+        'INSERT INTO task (name, description, completionDate, marked, createdAt) VALUES (?, ?, NULL, ?, ?)',
+        [name, description?.trim() ?? '', marked ? 1 : 0, Date.now()]
     );
     return result.lastInsertRowId;
 }
@@ -34,6 +33,42 @@ export async function getTasksByCompletion(db: Database, marked: boolean) {
     );
 }
 
+export async function searchTasks(db: Database, keyword: string, status: "all"|"completed"|"incompleted" = "all") {
+    const trimmedKeyword = (keyword ?? '').trim();
+    const search = `%${trimmedKeyword}%`;
+
+    if (trimmedKeyword === '' && status === "all") {
+        return getAllTasks(db);
+    }
+
+    if (trimmedKeyword === '' && status !== "all") {
+        return getTasksByCompletion(db, status === "completed");
+    }
+
+    if (status === "all") {
+        return db.getAllAsync(
+            `SELECT * FROM task
+             WHERE name LIKE ?
+                OR COALESCE(description, '') LIKE ?
+             ORDER BY createdAt DESC`,
+            [search, search]
+        );
+    }
+
+    const markedValue = status === "completed" ? 1 : 0;
+
+    return db.getAllAsync(
+        `SELECT * FROM task
+         WHERE marked = ?
+           AND (
+                name LIKE ?
+                OR COALESCE(description, '') LIKE ?
+           )
+         ORDER BY createdAt DESC`,
+        [markedValue, search, search]
+    );
+}
+
 export async function updateTask(
     db: Database,
     id: number,
@@ -43,7 +78,7 @@ export async function updateTask(
     marked?: boolean
 ): Promise<number> {
     const result = await db.runAsync(
-        'UPDATE task SET name = ?, description = ?, completionDate = ?, marked = ? WHERE id = ?',
+        'UPDATE task SET name = ?, description = ?, completionDate = ?, marked = COALESCE(?, marked) WHERE id = ?',
         [
             name,
             description || null,
@@ -58,11 +93,12 @@ export async function updateTask(
 export async function markTask(
     db: Database,
     id: number,
-    marked: boolean
+    marked: boolean,
+    completionDate: number
 ): Promise<number> {
     const result = await db.runAsync(
-        'UPDATE task SET marked = ? WHERE id = ?',
-        [marked ? 1 : 0, id]
+        'UPDATE task SET marked = ?, completionDate = ? WHERE id = ?',
+        [marked ? 1 : 0, completionDate, id]
     );
     return result.changes;
 }
@@ -71,5 +107,3 @@ export async function deleteTask(db: Database, id: number): Promise<number> {
     const result = await db.runAsync('DELETE FROM task WHERE id = ?', [id]);
     return result.changes;
 }
-
-
