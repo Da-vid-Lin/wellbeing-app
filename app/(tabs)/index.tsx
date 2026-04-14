@@ -11,7 +11,7 @@ export default function Index() {
         <WelcomeMessage/>
         <MoodComponent/>
 
-        <AddButton label="+ View Advice" route="/home/viewAdvice" />
+        <AddButton label="+ View Advice" route="../home/viewAdvice" />
 
       </ScrollView>
     </SafeAreaView>
