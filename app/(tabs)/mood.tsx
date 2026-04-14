@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View, Alert } from "react-native";
 import PreviousEntryComponent from "../../components/moodlog/PreviousEntryComponent";
-import AddButton from "../../components/TaskButton";
+import AddButton from "../../components/AddButton";
 
 export default function MoodScreen(){
     const makeEntry = () => {
