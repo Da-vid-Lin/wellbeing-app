@@ -2,10 +2,10 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as SQLite from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { getTask, updateTask, deleteTask, getAllTasks } from '../../../services/TaskService';
-import { initializeDatabase } from '../../../services/createDatabase';
-import { formatDateTime, timestampToDate } from '../../../utils/formatTime';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { deleteTask, getAllTasks, getTask, updateTask } from '../../services/TaskService';
+import { initializeDatabase } from '../../services/createDatabase';
+import { formatDateTime, timestampToDate } from '../../utils/formatTime';
 
 type TaskRow = {
     id: number;

@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
+import * as SQLite from 'expo-sqlite';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
@@ -10,16 +11,13 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import * as SQLite from 'expo-sqlite';
 
 import {
     createTask,
-    deleteTask,
     getAllTasks,
-    getTask,
-    markTask,
-} from '../../../services/TaskService';
-import { initializeDatabase } from '../../../services/createDatabase';
+    getTask
+} from '../../services/TaskService';
+import { initializeDatabase } from '../../services/createDatabase';
 
 type TaskRow = {
     id: number;

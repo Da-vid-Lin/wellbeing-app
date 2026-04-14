@@ -1,25 +1,23 @@
-import React, { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
+import * as SQLite from 'expo-sqlite';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
-    Alert,
     Pressable,
     ScrollView,
     StyleSheet,
     Text,
     TextInput,
     TouchableOpacity,
-    View,
+    View
 } from 'react-native';
-import * as SQLite from 'expo-sqlite';
 
 import {
-    getAllTasks,
     getTask,
     markTask,
-    searchTasks,
-} from '../../../services/TaskService';
-import { initializeDatabase } from '../../../services/createDatabase';
+    searchTasks
+} from '../services/TaskService';
+import { initializeDatabase } from '../services/createDatabase';
 
 type TaskRow = {
     id: number;
@@ -83,7 +81,7 @@ export default function TasksScreen() {
 
     const handleAddTask = async () => {
         router.push({
-            pathname: '/(tabs)/Tasks/createTasks',
+            pathname: '/tasks/createTasks',
         });
     };
 
@@ -108,7 +106,7 @@ export default function TasksScreen() {
 
     const handleEditTask = (task: TaskRow) => {
         router.push({
-            pathname: '/(tabs)/Tasks/editTasks',
+            pathname: '/tasks/editTasks',
             params: { id: String(task.id) },
         });
     };
