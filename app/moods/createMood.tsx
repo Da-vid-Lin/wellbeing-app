@@ -5,6 +5,7 @@ import AddEntryComponent from "../../components/moodlog/AddEntryComponent";
 import CustomMoodComponent from "../../components/moodlog/CustomMoodComponent";
 import { Stack } from "expo-router";
 
+// page for logging new mood
 export default function CreateMood() {
     
     type MoodType = {

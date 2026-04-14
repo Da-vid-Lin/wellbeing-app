@@ -1,5 +1,4 @@
 import { ScrollView, StyleSheet, Text, View, Alert } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import PreviousEntryComponent from "../../components/moodlog/PreviousEntryComponent";
 import AddButton from "../../components/TaskButton";
 

@@ -1,13 +1,9 @@
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Text, View, StyleSheet, Pressable } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import MoodOptions from "./MoodOptions";
-import AddButton from "../../components/TaskButton";
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { buildInterval, formatDateTime, timestampToDate } from '../../utils/formatTime';
 import AddEntryComponent from "./AddEntryComponent";
-import loadAllData from "./PreviousEntryComponent";
 
+// mood selection in the home page
 export default function HomeMoodComponent(){
     // type for the mood entry
     type MoodType = {

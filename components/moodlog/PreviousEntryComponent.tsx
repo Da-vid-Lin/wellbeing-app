@@ -7,6 +7,7 @@ import { getAllMoodLogs, getAllMoods } from '../../services/MoodService';
 import HomeMoodButton from "../HomeMoodButton";
 
 
+// displays previous entries
 export default function PreviousEntryComponent(){
     type MoodLogType = {
     id: number;
@@ -60,18 +61,19 @@ export default function PreviousEntryComponent(){
         <View style={styles.container}>
             <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
 
-              <ScrollView persistentScrollbar >
-                      {moodLogs.length === 0 ? (
-                      <Text style={styles.emptyText}>No mood logs found</Text>
-                          ) : (
-                          moodLogs.map((log) => (
+            {/* list of previous mood entries */}
+            <ScrollView persistentScrollbar >
+                {moodLogs.length === 0 ? (
+                    <Text style={styles.emptyText}>No mood logs found</Text>
+                        ) : (
+                            moodLogs.map((log) => (
                               <View key={log.id} style={styles.row}>
                                   <HomeMoodButton mood={log.name} width={320} 
                                   date={"Logged: "+new Date(log.createdAt).toLocaleString()}/>
                               </View>
-                          ))
-                      )}
-                    </ScrollView> 
+                        ))
+                )}
+            </ScrollView> 
         </View>
     )
 }

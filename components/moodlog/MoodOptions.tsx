@@ -16,6 +16,7 @@ type MoodType = {
     name: string;
 }; 
 
+// displays all the moods the user can select
 export default function MoodOptions({ horizontal, selectMood}: moodProps){
     type MoodLogType = {
     id: number;

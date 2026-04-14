@@ -1,13 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useState } from 'react';
 import { Alert,TouchableOpacity,} from 'react-native';
 import { initializeLevel} from '../../services/LevelService';
 import { createMoodLog, getAllMoodLogs, getAllMoods, getMoodIDByName} from '../../services/MoodService';
-import MoodOptions from "./MoodOptions";
-import AddButton from "../../components/TaskButton";
-import { Href, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 
 
@@ -16,6 +13,7 @@ type MoodType = {
   name: string;
 }; 
 
+// add button to log a mood log entry
 export default function AddEntryComponent({selectMood}:{selectMood: MoodType | null}){
   type MoodLogType = {
     id: number;

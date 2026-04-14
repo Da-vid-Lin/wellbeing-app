@@ -1,6 +1,6 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useRouter } from 'expo-router';
 import { getAllMoodLogs, getMoodIDByNameCreateOtherwise } from '../../services/MoodService';
@@ -10,6 +10,7 @@ id: number;
 name: string;
 }; 
 
+// add button to add a new mood type
 export default function CustomMoodComponent(){
   type MoodLogType = {
     id: number;
