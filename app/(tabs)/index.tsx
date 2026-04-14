@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import MoodComponent from "../../components/moodlog/MoodComponent";
+import MoodComponent from "../../components/moodlog/HomeMoodComponent";
 
 export default function Index() {
   return (
