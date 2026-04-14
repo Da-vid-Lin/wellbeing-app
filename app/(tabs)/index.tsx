@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AddButton from '../../components/AddButton';
 import MoodComponent from "../../components/moodlog/HomeMoodComponent";
 
 export default function Index() {
@@ -9,6 +10,8 @@ export default function Index() {
       <ScrollView style={styles.bodyContainer}>
         <WelcomeMessage/>
         <MoodComponent/>
+
+        <AddButton label="+ View Advice" route="/home/viewAdvice" />
 
       </ScrollView>
     </SafeAreaView>
@@ -40,8 +43,8 @@ const styles = StyleSheet.create({
 });
 
 function WelcomeMessage(){
-    var currentHour = new Date().getHours();
-    var timeMessage = "morning";
+    let currentHour = new Date().getHours();
+    let timeMessage = "morning";
     if (currentHour > 18){
         timeMessage="evening";
     }
