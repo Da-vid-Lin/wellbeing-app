@@ -1,9 +1,9 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, Pressable, TouchableOpacity, Modal, Alert } from "react-native";
 import { initializeLevel } from '../../services/LevelService';
-import { getAllMoodLogs, getAllMoods } from '../../services/MoodService';
+import { getAllMoodLogs, getAllMoods, deleteMoodLog } from '../../services/MoodService';
 import HomeMoodButton from "../HomeMoodButton";
 
 
@@ -28,19 +28,29 @@ export default function PreviousEntryComponent(){
     const [moods, setMoods] = useState<MoodType[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [moodInput, setMoodInput] = useState('');
+    const [visibility, setVisible] = useState(false);
+
+    // sets whether delete pop up is visible or not
+    const ToggleVisible = () =>{
+        setVisible(visibility=>!visibility);
+        Alert.alert("hi");
+    }
     
 
     const db = useSQLiteContext();
 
+    async function loadAllData() {
+    const allMoods = (await getAllMoods(db)) as MoodType[];
+    const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+
+    setMoods(allMoods);
+    setMoodLogs(allMoodLogs);
+    };
+
     useFocusEffect(
       useCallback(() => {
-        async function loadAllData() {
-          const allMoods = (await getAllMoods(db)) as MoodType[];
-          const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
-      
-          setMoods(allMoods);
-          setMoodLogs(allMoodLogs);
-        };
+        loadAllData();
 
         async function initAndLoadData() {
           try {
@@ -57,22 +67,83 @@ export default function PreviousEntryComponent(){
       }, [db])
     );
     
+    let moodId = 0;
+
+    const handleDeleteMoodLog = async () => {
+    try {
+        await deleteMoodLog(db,moodId);
+        await loadAllData();
+        setMoodInput('');
+        setError(null);
+    } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+    }
+    
     return(
         <View style={styles.container}>
             <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
 
+
             {/* list of previous mood entries */}
             <ScrollView persistentScrollbar >
                 {moodLogs.length === 0 ? (
-                    <Text style={styles.emptyText}>No mood logs found</Text>
+                    <View>
+                        <Text style={styles.emptyText}>No mood logs found</Text>
+                    </View>
                         ) : (
                             moodLogs.map((log) => (
-                              <View key={log.id} style={styles.row}>
-                                  <HomeMoodButton mood={log.name} width={320} 
-                                  date={"Logged: "+new Date(log.createdAt).toLocaleString()}/>
-                              </View>
+                            <View key={log.id}>
+                                <TouchableOpacity  style={styles.row} onPress={() => setVisible(true)}>
+                                    <HomeMoodButton mood={log.name} width={320} 
+                                    date={"Logged: "+new Date(log.createdAt).toLocaleString()}/>
+                                </TouchableOpacity>
+
+                                {/* pop up */}
+                                <Modal visible={visibility} transparent={true} animationType={"fade"} onRequestClose={() => setVisible(false)}>
+                                    <View style={{flex: 0, justifyContent:"center", alignItems:"center"}}>
+                                        <View style={{ flex: 0, width:"80%", height:"60%", backgroundColor: "#ededed", justifyContent:"center", alignItems:"center"}}>
+                                            <Text>Would you like to delete the following entry:</Text>
+                                            <View style={{alignItems:"start"}}>
+                                                <Text>mood: {log.name}</Text>
+                                                <Text>created at: {new Date(log.createdAt).toLocaleString()}</Text>
+                                            </View>
+
+                                            {/* buttons */}
+                                            <View style={{flex: 0, flexDirection:"row"}}>  
+
+                                                {/* close button */}
+                                                <TouchableOpacity  onPress={() => setVisible(false)}
+                                                    style={{backgroundColor: '#1B5E8B',
+                                                borderRadius: 10,
+                                                paddingVertical: 12,
+                                                paddingHorizontal: 12,
+                                                alignItems: 'center',
+                                                marginTop: 8,}}>
+                                                    <Text style={{color: '#ffffff',}}>Close</Text>
+                                                </TouchableOpacity>
+
+
+                                                {/* Delete button */}
+                                                <TouchableOpacity onPress={ async () => {moodId = log.id; setVisible(false)}} 
+                                                style={
+                                                {backgroundColor: '#ff7873',
+                                                borderRadius: 10,
+                                                paddingVertical: 12,
+                                                paddingHorizontal: 12,
+                                                alignItems: 'center',
+                                                marginTop: 8,}}>
+                                                    <Text>Delete</Text>
+                                                </TouchableOpacity>
+                                                
+                                            </View>
+                                        </View>
+                                    </View>
+                                </Modal>
+                            </View>
                         ))
                 )}
+
             </ScrollView> 
         </View>
     )
