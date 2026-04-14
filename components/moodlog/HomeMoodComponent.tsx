@@ -9,7 +9,7 @@ import AddEntryComponent from "./AddEntryComponent";
 import loadAllData from "./PreviousEntryComponent";
 
 export default function HomeMoodComponent(){
-        
+    // type for the mood entry
     type MoodType = {
     id: number;
     name: string;
@@ -17,9 +17,12 @@ export default function HomeMoodComponent(){
     
     const [selectedMood, setSelectedMood] = useState<MoodType | null>(null);
     return(
-        // maybe do if not selectedDone: else display link to mood page
         <SafeAreaView>           
-            <Text style={moodStyle.moodHeading} >{selectedMood ? `Feeling: ${selectedMood.name}` : "How are you feeling today?"}</Text>
+            <Text style={moodStyle.moodHeading} >
+                {/* if selected, then says selected mood */}
+                {selectedMood ? `Feeling: ${selectedMood.name}` 
+                : 
+                "How are you feeling today?"}</Text>
             <MoodOptions selectMood = {setSelectedMood} horizontal={true}/>
             <AddEntryComponent selectMood = {selectedMood}/>
         </SafeAreaView>

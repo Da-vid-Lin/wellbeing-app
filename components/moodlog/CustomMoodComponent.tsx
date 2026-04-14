@@ -17,91 +17,101 @@ name: string;
 }; 
 
 export default function CustomMoodComponent(){
-    type MoodLogType = {
+  type MoodLogType = {
     id: number;
     moodId: number;
     name: string;
     createdAt: number;
-    };
+  };
 
-    // for rerouting user to the mood page
-    const router = useRouter();
-    const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
-    const [moods, setMoods] = useState<MoodType[]>([]);  
-    const [moodInput, setMoodInput] = useState('');
-    
-    // 
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    
+  // for rerouting user to the mood page
+  const router = useRouter();
+  // states for the db
+  const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
+  const [moods, setMoods] = useState<MoodType[]>([]);  
+  const [moodInput, setMoodInput] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  
+  const db = useSQLiteContext();
 
-    const db = useSQLiteContext();
+  // for loading data
+  const loadAllData = async () => {
+    const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+    setMoodLogs(allMoodLogs);
+  };
 
-    const loadAllData = async () => {
-      const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
-      setMoodLogs(allMoodLogs);
-    };
 
+    // refreshes each time db changes
+  useFocusEffect(
+    useCallback(() => {
+      // loading data from the db
+      const loadAllData = async () => {
+        const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+        setMoodLogs(allMoodLogs);
+      };
 
-    useFocusEffect(
-      useCallback(() => {
+      const initAndLoadData = async () => {
+        try {
+          await initializeLevel(db);
+          await loadAllData();
+        } 
+        catch (err) {
+          setError(err instanceof Error ? err.message : 'Unknown error occurred');
+        } 
+        finally {
+          setLoading(false);
+        }
+      };
 
-        const loadAllData = async () => {
-          const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
-          setMoodLogs(allMoodLogs);
-        };
-
-        const initAndLoadData = async () => {
-          try {
-              await initializeLevel(db);
-              await loadAllData();
-          } catch (err) {
-              setError(err instanceof Error ? err.message : 'Unknown error occurred');
-          } finally {
-              setLoading(false);
-          }
-        };
-
-        initAndLoadData();
+      initAndLoadData();
       }, [db])
-    );
+  );
     
-    // Run on add mood button, validates input and calls database
-    const handleAddMood = async () => {
-    if (!moodInput.trim()) {
+      // Run on add mood button, validates input and calls database
+      const handleAddMood = async () => {
+      if (!moodInput.trim()) {
         Alert.alert('Please enter a mood name');
         return;
-    }
+      }
 
-    try {
+      try {
+        // makes a new entry using the user's input (lowercase for consistency)
         await getMoodIDByNameCreateOtherwise(db, moodInput.trim().toLowerCase());
         await loadAllData();
         setMoodInput('');
         setError(null);
+
+        // refreshes db
         await initializeLevel(db);
         await loadAllData();
-    } catch (err) {
+      // error
+      } 
+      catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to add mood');
-    }
+      }
     };
     
     return(
-        <SafeAreaView style={moodStyle.Container}>
-      <View style={styles.section}>
-            <TextInput
+      <SafeAreaView style={moodStyle.Container}>
+        <View style={styles.section}>
+          {/* user's mood input */}
+          <TextInput
             style={styles.input}
-            placeholder="Enter mood name (e.g., Happy, Sad, Anxious)"
+            placeholder="Enter a new custom mood"
             value={moodInput}
             onChangeText={setMoodInput}
             placeholderTextColor="#999"
-            />
-            <TouchableOpacity
+          />
+
+          {/* button to sumbit their mood */}
+          <TouchableOpacity
             style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
             onPress={async () => {await handleAddMood(); router.push("./createMood");}}>
             <Text style={styles.buttonText}>Add Custom Mood</Text>
-            </TouchableOpacity>
+          </TouchableOpacity>
         </View>
-        </SafeAreaView>
+      </SafeAreaView>
     )
 }
 

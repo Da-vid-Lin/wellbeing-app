@@ -1,9 +1,10 @@
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-import {View, Alert, Text} from "react-native";
+import {View, Alert, Text, StyleSheet } from "react-native";
 
 type HMBprops = {
     width: number;
     mood: string;
+    date: string;
     
 };
 
@@ -11,11 +12,6 @@ export default function HomeMoodButton(props: HMBprops){
     var icon="user-pen";
     var color = "#747273a3";
     var bgcolor ="#cfcfcf";
-
-    var fontsize = 15;
-    if (props.width > 200){
-        fontsize = 40;
-    }
 
     if (props.mood=="happy"){
         icon="smile";
@@ -50,16 +46,64 @@ export default function HomeMoodButton(props: HMBprops){
         bgcolor ="#d0beff";
     }
 
-    return(
-        <View style={{
+    
+    const styles = StyleSheet.create({
+        name: {
+            color: color
+        },
+        date: {
+            color: color
+        },
+    })
+
+    var fontsize = 15;
+    if (props.width > 200){
+        fontsize = 40;
+        return(
+            <View style={{
+                flex: 1,
+                flexDirection: 'row',
                 backgroundColor:bgcolor,
                 borderRadius:7,
                 padding: 10,
                 width: props.width,
-                height: 70,
+                height: 85,
                 marginHorizontal:5,
+                }}>
+                <view style={{fontSize: fontsize,color:color}}>
+                    <FontAwesome6 name={icon} size={50} color={color}></FontAwesome6>  
+                    <View>
+                        <Text style={styles.name}>{props.mood}</Text>
+                        <Text style={styles.date}>{props.date}</Text>
+                    </View>
+                </view>
+            </View>
+        );
+    }
+    else{
+        return(
+        <View style={{
+            flex: 1,
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor:bgcolor,
+            borderRadius:7,
+            padding: 10,
+            width: props.width,
+            height: 85,
+            marginHorizontal:5,
             }}>
-            <Text style={{fontSize: fontsize,color:color}}><FontAwesome6 name={icon} size={50} color={color}></FontAwesome6>  {props.mood}</Text>
+            <view style={{fontSize: fontsize,color:color}}>
+                <FontAwesome6 name={icon} size={50} color={color} style={{justifyContent: 'center',alignItems: 'center'}}></FontAwesome6>  
+                <View style={{justifyContent: 'center',alignItems: 'center'}}>
+                    <Text style={styles.name}>{props.mood}</Text>
+                    <Text style={styles.date}>{props.date}</Text>
+                </View>
+            </view>
         </View>
-    );
+        );
+    }
+
+
 }

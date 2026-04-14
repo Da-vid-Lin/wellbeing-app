@@ -93,7 +93,7 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
                     // each entry
                     moods.map((mood) => (
                             <TouchableOpacity key={mood.id} onPress={() => selectMood(mood)}>
-                                <HomeMoodButton mood={mood.name} width={75}/>
+                                <HomeMoodButton mood={mood.name} width={75} date={""}/>
                             </TouchableOpacity>
                 ))
                 )}
@@ -108,7 +108,7 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
                     // entries
                     moods.map((mood) => (
                         <TouchableOpacity key={mood.id} style={verticalStyle.card} onPress={() => selectMood(mood)}>
-                            <HomeMoodButton mood={mood.name} width={300}/>
+                            <HomeMoodButton mood={mood.name} width={300} date={""}/>
                         </TouchableOpacity>
                     ))
                     )}

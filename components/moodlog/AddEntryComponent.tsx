@@ -20,90 +20,90 @@ name: string;
 }; 
 
 export default function AddEntryComponent({selectMood}:{selectMood: MoodType | null}){
-    type MoodLogType = {
+  type MoodLogType = {
     id: number;
     moodId: number;
     name: string;
     createdAt: number;
-    };
+  };
 
-    // reroutes user to mood page each time
-    const router = useRouter();
+  // reroutes user to mood page each time
+  const router = useRouter();
 
-    // db 
-    const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
-    const [moods, setMoods] = useState<MoodType[]>([]);  
-    const [moodLogInput, setMoodLogInput] = useState('');
-    
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    
+  // db states needed
+  const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
+  const [moods, setMoods] = useState<MoodType[]>([]);  
+  const [moodLogInput, setMoodLogInput] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  
 
-    const db = useSQLiteContext();
+  const db = useSQLiteContext();
 
-    // load data
-    const loadAllData = async () => {
-        const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
-        const allMoods = (await getAllMoods(db)) as MoodType[];
-    
-        setMoodLogs(allMoodLogs);
-        setMoods(allMoods);
-    };
+  // load data
+  const loadAllData = async () => {
+    const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+    const allMoods = (await getAllMoods(db)) as MoodType[];
 
-    // loading data
-    useFocusEffect(
-      useCallback(() => {
+    setMoodLogs(allMoodLogs);
+    setMoods(allMoods);
+  };
+
+  // loading data
+  useFocusEffect(
+    useCallback(() => {
       const initAndLoadData = async () => {
         try {
           await initializeLevel(db);
           await loadAllData();
-        } catch (err) {
+        } 
+        catch (err) {
           setError(err instanceof Error ? err.message : 'Unknown error occurred');
-        } finally {
+        } 
+        finally {
           setLoading(false);
         }
       };
-
-      initAndLoadData();
+    initAndLoadData();
     }, [db])
   );
 
 
-    // When the add button is pressed, it should update the db
-    const handleAddMoodLog = async () => {
-      // nothing selected
-      if (selectMood===null) {
-        Alert.alert('Please choose a mood');
+  // When the add button is pressed, it should update the db
+  const handleAddMoodLog = async () => {
+    // nothing selected
+    if (selectMood===null) {
+      Alert.alert('Please choose a mood');
+      return;
+    }
+
+    //selected, so attempts to add to the db
+    try {
+      const moodResult = await getMoodIDByName(db, selectMood.name);
+      if (!moodResult) {
+        Alert.alert('Mood does not exist, add it first');
         return;
       }
 
-      //selected, so attempts to add to the db
-      try {
-        const moodResult = await getMoodIDByName(db, selectMood.name);
-        if (!moodResult) {
-          Alert.alert('Mood does not exist, add it first');
-          return;
-        }
-
-        await createMoodLog(db, moodResult.id);
-        await loadAllData();
-        setMoodLogInput('');
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to add mood');
-      }
+      await createMoodLog(db, moodResult.id);
+      await loadAllData();
+      setMoodLogInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
     }
+  }
     
-    return(
-        <SafeAreaView style={moodStyle.Container}>
-            <View style={styles.section}>
+  return(
+      <SafeAreaView style={moodStyle.Container}>
+          <View style={styles.section}>
             <TouchableOpacity
                 style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]} onPress={async () => {await handleAddMoodLog(); router.push(".././mood");}}>
                 <Text style={styles.buttonText}>Add Mood</Text>
             </TouchableOpacity>
-            </View>
-        </SafeAreaView>
-    )
+          </View>
+      </SafeAreaView>
+  )
 }
 
 const moodStyle = StyleSheet.create({

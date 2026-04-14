@@ -5,6 +5,8 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { initializeLevel } from '../../services/LevelService';
 import { getAllMoodLogs, getAllMoods } from '../../services/MoodService';
+import HomeMoodButton from "../HomeMoodButton";
+
 
 export default function PreviousEntryComponent(){
     type MoodLogType = {
@@ -65,11 +67,8 @@ export default function PreviousEntryComponent(){
                       <Text style={styles.emptyText}>No mood logs found</Text>
                           ) : (
                           moodLogs.map((log) => (
-                              <View key={log.id} style={styles.card}>
-                                  <Text style={styles.label}>{log.name}</Text>
-                                  <Text style={styles.secondaryText}>
-                                      Logged: {new Date(log.createdAt).toLocaleString()}
-                                  </Text>
+                              <View key={log.id}>
+                                  <HomeMoodButton mood={log.name} width={320} date={"Logged: "+new Date(log.createdAt).toLocaleString()}/>
                               </View>
                           ))
                       )}
