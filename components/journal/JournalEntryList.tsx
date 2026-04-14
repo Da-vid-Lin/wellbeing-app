@@ -74,7 +74,7 @@ export default function JournalEntryList() {
                 style={styles.list}
             />
             <AddButton label="Set Password" route="/journal/editJournalPasswd" />
-            <AddButton label="+ New Entry" route="/journal/createJournalEntry" />
+            <AddButton label="+ New Journal Entry" route="/journal/createJournalEntry" />
         </View>
     );
 }

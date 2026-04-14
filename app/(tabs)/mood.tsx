@@ -1,6 +1,6 @@
-import { ScrollView, StyleSheet, Text, View, Alert } from "react-native";
-import PreviousEntryComponent from "../../components/moodlog/PreviousEntryComponent";
+import { Alert, StyleSheet, View } from "react-native";
 import AddButton from "../../components/AddButton";
+import PreviousEntryComponent from "../../components/moodlog/PreviousEntryComponent";
 
 export default function MoodScreen(){
     const makeEntry = () => {
@@ -8,7 +8,7 @@ export default function MoodScreen(){
     }
     return(
         <View style={styles.container}>  
-            <AddButton label="Add a new entry" route=".././moods/createMood"/>
+            <AddButton label="+ New Mood Log" route=".././moods/createMood"/>
             <View style={styles.container}>
                 <PreviousEntryComponent/>
             </View>
