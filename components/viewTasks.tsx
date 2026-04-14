@@ -1,8 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
-    ActivityIndicator,
     Pressable,
     ScrollView,
     StyleSheet,
@@ -31,7 +30,6 @@ export default function TasksScreen() {
     const router = useRouter();
     const db = useSQLiteContext();
     const [tasks, setTasks] = useState<TaskRow[]>([]);
-    const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     const [searchText, setSearchText] = useState('');
@@ -43,22 +41,8 @@ export default function TasksScreen() {
             const filteredTasks = (await searchTasks(database, keyword, status)) as TaskRow[];
             setTasks(filteredTasks);
         },
-        [searchText, statusFilter]
+        [db, searchText, statusFilter]
     );
-
-    useEffect(() => {
-        const init = async () => {
-            try {
-                await loadTasks();
-            } catch (err) {
-                setError(err instanceof Error ? err.message : 'Failed to load tasks');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        init();
-    }, []);
 
     useFocusEffect(
         useCallback(() => {
@@ -73,7 +57,7 @@ export default function TasksScreen() {
                     setLookupTask((task as TaskRow | null) ?? null);
                 });
             }
-        }, [db, lookupTask?.id])
+        }, [db, lookupTask?.id, loadTasks])
     );
 
     const handleAddTask = async () => {
@@ -135,15 +119,6 @@ export default function TasksScreen() {
             setError(err instanceof Error ? err.message : 'Failed to filter tasks');
         }
     };
-
-    if (loading) {
-        return (
-            <View style={styles.centerContainer}>
-                <ActivityIndicator size="large" color="#222" />
-                <Text style={styles.helperText}>Loading task database...</Text>
-            </View>
-        );
-    }
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
