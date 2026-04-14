@@ -21,8 +21,8 @@ export default function CreateMood() {
             
 
 
-            {/* user can add their own mood */}
-            <CustomMoodComponent/>
+            {/* user can add their own mood <CustomMoodComponent/>*/}
+            
 
             {/* displays possible preset moods */}
             <MoodOptions selectMood = {setSelectedMood} horizontal={false}/>

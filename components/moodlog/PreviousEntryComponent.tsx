@@ -58,11 +58,9 @@ export default function PreviousEntryComponent(){
     
     return(
         <View style={styles.container}>
-            <View style={styles.entriesContainer} >
-                <View style={styles.section}>
-                    <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
+            <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
 
-                    <ScrollView persistentScrollbar style={styles.entryContainer} >
+              <ScrollView persistentScrollbar >
                       {moodLogs.length === 0 ? (
                       <Text style={styles.emptyText}>No mood logs found</Text>
                           ) : (
@@ -74,16 +72,13 @@ export default function PreviousEntryComponent(){
                           ))
                       )}
                     </ScrollView> 
-                </View>
-            </View>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
     container: {
-        rowGap: 10,
-        flex: 1,
+        height:'100%',
     },
     row: {
         flexDirection: 'row',
@@ -91,30 +86,10 @@ const styles = StyleSheet.create({
         justifyContent: 'space-around',
         paddingVertical: 5,
     },
-    entryContainer: {
-        width: 350,
-        height: 540
-    },
     addEntryText: {
         fontSize: 25,
     },
 
-    entriesContainer: {
-        marginTop: 10,
-        flex: 0,
-        height: 100,
-        width: 350,
-
-    },
-
-    entry :{
-        width: 337,
-        height: 100,
-
-    },
-    section: {
-    marginBottom: 16,
-  },
   subtitle: {
     fontSize: 18,
     fontWeight: '600',

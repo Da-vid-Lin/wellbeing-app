@@ -1,9 +1,8 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { initializeLevel } from '../../services/LevelService';
-import { getAllMoodLogs, getAllMoods } from '../../services/MoodService';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, TextInput, Alert } from "react-native";
+import { getAllMoodLogs, getAllMoods, getMoodIDByNameCreateOtherwise} from '../../services/MoodService';
 import HomeMoodButton from "../HomeMoodButton";
 
 type moodProps = {
@@ -31,9 +30,22 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
     const [moods, setMoods] = useState<MoodType[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    const [moodInput, setMoodInput] = useState('');
     
 
     const db = useSQLiteContext();
+    
+    // for loading data
+    const loadAllData = async () => {
+        
+        const allMoods = (await getAllMoods(db)) as MoodType[];
+        const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+                
+            setMoods(allMoods);
+        setMoodLogs(allMoodLogs);
+    };
+
     // loading
     useFocusEffect(
       useCallback(() => {
@@ -51,7 +63,6 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
         };
         const initAndLoadData = async () => {
             try {
-                await initializeLevel(db);
                 await loadAllData();
             } catch (err) {
                 setError(err instanceof Error ? err.message : 'Unknown error occurred');
@@ -63,9 +74,30 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
         initAndLoadData();
     }, [db])
     );
+
+    const handleAddMood = async () => {
+          if (!moodInput.trim()) {
+            Alert.alert('Please enter a mood name');
+            return;
+          }
+    
+          try {
+            // makes a new entry using the user's input (lowercase for consistency)
+            await getMoodIDByNameCreateOtherwise(db, moodInput.trim().toLowerCase());
+            setMoodInput('');
+            setError(null);
+    
+            // refreshes db
+            await loadAllData();
+          // error
+          } 
+          catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to add mood');
+          }
+        };
     
     // sizing if vertical or horizontal
-    let height = 400;
+    let height = 550;
     if (horizontal){
         height = 100
     }
@@ -73,11 +105,30 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
     // changes size depending on orientation
     const styles = StyleSheet.create({
         container: {
-            rowGap: 5,
             flex: 1,
             alignItems:'center',
             minHeight: height,
-            marginHorizontal:10,
+        },
+        addBtn: {
+            backgroundColor: '#1B5E8B',
+            borderRadius: 10,
+            paddingVertical: 12,
+            alignItems: 'center',
+            marginTop: 8,
+        },
+        addBtnText: {
+            color: '#FFFFFF',
+            fontWeight: '700',
+            fontSize: 15,
+        },
+        input: {
+            backgroundColor: '#fff',
+            borderRadius: 6,
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            fontSize: 14,
+            borderWidth: 1,
+            borderColor: '#ddd',
         },
     })
     
@@ -98,8 +149,26 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
                 )}
             </ScrollView>
             ) : (
-
-                // vertical (mood page, create mood page)
+                <>
+                <View style={verticalStyle.section}>
+                    {/* user's mood input */}
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Enter a new custom mood"
+                            value={moodInput}
+                            onChangeText={setMoodInput}
+                            placeholderTextColor="#999"
+                          />
+                
+                          {/* button to sumbit their mood */}
+                          <TouchableOpacity
+                            style={styles.addBtn}
+                            onPress={handleAddMood}>
+                            <Text style={styles.addBtnText}>Add Custom Mood</Text>
+                          </TouchableOpacity>
+                        </View>
+                
+                {/* vertical (mood page, create mood page)*/}
                 <ScrollView persistentScrollbar style={verticalStyle.section}>
                     {moods.length === 0 ? (
                     <Text style={verticalStyle.emptyText}>Error</Text>
@@ -112,6 +181,7 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
                     ))
                     )}
                 </ScrollView>
+                </>
             )}
 
         </View>

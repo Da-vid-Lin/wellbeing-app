@@ -10,9 +10,9 @@ export default function MoodScreen(){
     return(
         <View style={styles.container}>  
             <AddButton label="Add a new entry" route=".././moods/createMood"/>
-            <ScrollView style={styles.container}>
+            <View style={styles.container}>
                 <PreviousEntryComponent/>
-            </ScrollView>
+            </View>
         </View>
     )
 }
