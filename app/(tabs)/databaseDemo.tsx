@@ -1,8 +1,15 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { getLevelData, initializeLevel, setLevel, setXp } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise } from '../../services/MoodService';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
+import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
+import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, deleteAllMoods, deleteAllMoodLogs, getMoodIDByName } from '../../services/MoodService';
+import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../../services/TaskService';
+
+type MoodType = {
+  id: number;
+  name: string;
+  createdAt: number;
+};
 
 type MoodLogType = {
   id: number;
@@ -18,29 +25,51 @@ type LevelDataType = {
   createdAt: number;
 };
 
+type TaskType = {
+  id: number;
+  name: string;
+  description: string | null;
+  completionDate: number | null;
+  marked: number;
+  createdAt: number;
+};
+
 export default function DatabaseDemo() {
   const db = useSQLiteContext();
-  const [moods, setMoods] = useState<MoodLogType[]>([]);
+  const [moods, setMoods] = useState<MoodType[]>([]);
+  const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
   const [levelData, setLevelData] = useState<LevelDataType | null>(null);
+  const [tasks, setTasks] = useState<TaskType[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [moodInput, setMoodInput] = useState<string>('');
+
+  const [moodInput, setMoodInput] = useState('');
+  const [moodLogInput, setMoodLogInput] = useState('');
+  const [taskName, setTaskName] = useState('');
+  const [taskDescription, setTaskDescription] = useState('');
+  const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
+  const [editingTaskName, setEditingTaskName] = useState('');
+  const [editingTaskDescription, setEditingTaskDescription] = useState('');
+  const [editingTaskCompletionDate, setEditingTaskCompletionDate] =
+    useState('');
+
+  const loadAllData = async () => {
+    const allMoods = (await getAllMoods(db)) as MoodType[];
+    const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+    const level = (await getLevelData(db)) as LevelDataType;
+    const allTasks = (await getAllTasks(db)) as TaskType[];
+
+    setMoods(allMoods);
+    setMoodLogs(allMoodLogs);
+    setLevelData(level);
+    setTasks(allTasks);
+  };
 
   useEffect(() => {
     const initAndLoadData = async () => {
       try {
-
-
-        // Initialize level singleton
         await initializeLevel(db);
-
-        // Get all mood logs
-        const allMoodLogs = await getAllMoodLogs(db) as MoodLogType[];
-        setMoods(allMoodLogs);
-
-        // Get level data
-        const level = await getLevelData(db) as LevelDataType;
-        setLevelData(level);
+        await loadAllData();
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unknown error occurred');
       } finally {
@@ -51,24 +80,20 @@ export default function DatabaseDemo() {
     initAndLoadData();
   }, [db]);
 
+  // ============================================================
+  // Mood
+  // ============================================================
+
+  // Run on add mood button, validates input and calls database
   const handleAddMood = async () => {
-    if (!moodInput.trim() || !db) {
-      setError('Please enter a mood name');
+    if (!moodInput.trim()) {
+      Alert.alert('Please enter a mood name');
       return;
     }
 
     try {
-      // Get or create mood by name
-      const moodId = await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
-
-      // Add a new mood log entry
-      await createMoodLog(db, moodId);
-
-      // Refresh mood logs
-      const allMoodLogs = await getAllMoodLogs(db) as MoodLogType[];;
-      setMoods(allMoodLogs);
-
-      // Clear input
+      await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
+      await loadAllData();
       setMoodInput('');
       setError(null);
     } catch (err) {
@@ -76,15 +101,62 @@ export default function DatabaseDemo() {
     }
   };
 
-  const handleIncreaseLevel = async () => {
-    if (!db || !levelData) return;
+  // Run on add mood log button, valdiates mood and calls database
+  const handleAddMoodLog = async () => {
+    if (!moodLogInput.trim()) {
+      Alert.alert('Please enter a mood name');
+      return;
+    }
 
     try {
-      const newLevel = levelData.level + 1;
-      await setLevel(db, newLevel);
+      const moodResult = await getMoodIDByName(db, moodLogInput.trim());
+      if (!moodResult) {
+        Alert.alert('Mood does not exist, add it first');
+        return;
+      }
 
-      // Refresh level data
-      const updatedLevel = await getLevelData(db) as LevelDataType;
+      await createMoodLog(db, moodResult.id);
+      await loadAllData();
+      setMoodLogInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+  }
+
+  // Run on delete moods button, calls delete all moods
+  const handleDeleteMoods = async () => {
+    try {
+      await deleteAllMoods(db);
+      await loadAllData();
+      setMoodInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+  }
+
+  // Run on delete mood logs button, calls delete all mood logs
+  const handleDeleteMoodLogs = async () => {
+    try {
+      await deleteAllMoodLogs(db);
+      await loadAllData();
+      setMoodInput('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+  }
+
+  // ============================================================
+  // Level and XP
+  // ============================================================
+
+  const handleIncreaseLevel = async () => {
+    if (!levelData) return;
+    try {
+      await setLevel(db, levelData.level + 1);
+      const updatedLevel = (await getLevelData(db)) as LevelDataType;
       setLevelData(updatedLevel);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to increase level');
@@ -92,65 +164,144 @@ export default function DatabaseDemo() {
   };
 
   const handleIncreaseXp = async () => {
-    if (!db || !levelData) return;
-
+    if (!levelData) return;
     try {
-      const newXp = levelData.xp + 10;
-      await setXp(db, newXp);
-
-      // Refresh level data
-      const updatedLevel = await getLevelData(db) as LevelDataType;
+      await setXp(db, levelData.xp + 10);
+      const updatedLevel = (await getLevelData(db)) as LevelDataType;
       setLevelData(updatedLevel);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to increase XP');
     }
   };
 
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color="#0000ff" />
-      </View>
-    );
-  }
+  const handleAddTask = async () => {
+    if (!taskName.trim()) {
+      Alert.alert('Please enter a task name');
+      return;
+    }
 
-  if (error) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.errorText}>Error: {error}</Text>
-      </View>
+    try {
+      const completionDate = taskDescription.trim() ? Date.now() : undefined;
+
+      await createTask(
+        db,
+        taskName.trim(),
+        taskDescription.trim() || undefined,
+        completionDate,
+        false
+      );
+
+      await loadAllData();
+      setTaskName('');
+      setTaskDescription('');
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add task');
+    }
+  };
+
+  // ============================================================
+  // Tasks
+  // ============================================================
+
+  const handleToggleTaskMarked = async (task: TaskType) => {
+    try {
+      await markTask(db, task.id, !Boolean(task.marked));
+      await loadAllData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update task');
+    }
+  };
+
+  const handleDeleteTask = async (id: number) => {
+    try {
+      await deleteTask(db, id);
+      await loadAllData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete task');
+    }
+  };
+
+  const startEditTask = (task: TaskType) => {
+    setEditingTaskId(task.id);
+    setEditingTaskName(task.name);
+    setEditingTaskDescription(task.description ?? '');
+    setEditingTaskCompletionDate(
+      task.completionDate ? String(task.completionDate) : ''
     );
-  }
+  };
+
+  const handleSaveTaskEdit = async () => {
+    if (editingTaskId === null || !editingTaskName.trim()) {
+      Alert.alert('Please enter a task name');
+      return;
+    }
+
+    try {
+      const parsedCompletionDate = editingTaskCompletionDate.trim()
+        ? Number(editingTaskCompletionDate)
+        : undefined;
+
+      await updateTask(
+        db,
+        editingTaskId,
+        editingTaskName.trim(),
+        editingTaskDescription.trim() || undefined,
+        Number.isNaN(parsedCompletionDate) ? undefined : parsedCompletionDate,
+        undefined
+      );
+
+      setEditingTaskId(null);
+      setEditingTaskName('');
+      setEditingTaskDescription('');
+      setEditingTaskCompletionDate('');
+      await loadAllData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update task');
+    }
+  };
 
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Database Demo</Text>
 
-      {/* Level Section */}
-      <View style={styles.levelSection}>
+      {loading && (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" />
+        </View>
+      )}
+
+      {error && <Text style={styles.errorText}>Error: {error}</Text>}
+
+      { /* Level and XP */ }
+      <View style={styles.section}>
         <Text style={styles.subtitle}>Player Progress</Text>
-        <View style={styles.levelCard}>
-          <View style={styles.levelRow}>
-            <Text style={styles.levelLabel}>Level:</Text>
-            <Text style={styles.levelValue}>{levelData?.level || 1}</Text>
+        <View style={styles.card}>
+          <View style={styles.row}>
+            <Text style={styles.label}>Level:</Text>
+            <Text style={styles.value}>{levelData?.level || 1}</Text>
           </View>
-          <View style={styles.levelRow}>
-            <Text style={styles.levelLabel}>XP:</Text>
-            <Text style={styles.levelValue}>{levelData?.xp || 0}</Text>
+          <View style={styles.row}>
+            <Text style={styles.label}>XP:</Text>
+            <Text style={styles.value}>{levelData?.xp || 0}</Text>
           </View>
-          <View style={styles.buttonRow}>
-            <TouchableOpacity style={styles.levelButton} onPress={handleIncreaseLevel}>
+          <View style={styles.buttonGroup}>
+            <TouchableOpacity
+              style={[styles.button, styles.buttonPrimary]}
+              onPress={handleIncreaseLevel}>
               <Text style={styles.buttonText}>+1 Level</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.xpButton} onPress={handleIncreaseXp}>
+            <TouchableOpacity
+              style={[styles.button, styles.buttonSecondary]}
+              onPress={handleIncreaseXp}>
               <Text style={styles.buttonText}>+10 XP</Text>
             </TouchableOpacity>
           </View>
         </View>
       </View>
 
-      {/* Input Section */}
-      <View style={styles.inputSection}>
+      { /* Mood */ }
+      <View style={styles.section}>
         <TextInput
           style={styles.input}
           placeholder="Enter mood name (e.g., Happy, Sad, Anxious)"
@@ -158,26 +309,205 @@ export default function DatabaseDemo() {
           onChangeText={setMoodInput}
           placeholderTextColor="#999"
         />
-        <TouchableOpacity style={styles.addButton} onPress={handleAddMood}>
-          <Text style={styles.addButtonText}>Add Mood</Text>
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
+          onPress={handleAddMood}>
+          <Text style={styles.buttonText}>Add Mood</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Mood Logs Section */}
-      <Text style={styles.subtitle}>All Mood Logs ({moods.length})</Text>
+      { /* Listing moods */ }
+      <View style={styles.section}>
+        <Text style={styles.subtitle}>Mood Categories ({moods.length})</Text>
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
+          onPress={handleDeleteMoods}>
+          <Text style={styles.buttonText}>Delete Moods</Text>
+        </TouchableOpacity>
+        {moods.length === 0 ? (
+          <Text style={styles.emptyText}>No moods found</Text>
+        ) : (
+          moods.map((mood) => (
+            <View key={mood.id} style={styles.card}>
+              <Text style={styles.label}>{mood.name}</Text>
+              <Text style={styles.secondaryText}>
+                Created: {new Date(mood.createdAt).toLocaleString()}
+              </Text>
+            </View>
+          ))
+        )}
+      </View>
 
-      {moods.length === 0 ? (
-        <Text style={styles.emptyText}>No moods found</Text>
-      ) : (
-        moods.map((mood) => (
-          <View key={mood.id} style={styles.moodCard}>
-            <Text style={styles.moodText}>{mood.name}</Text>
-            <Text style={styles.dateText}>
-              {new Date(mood.createdAt).toLocaleString()}
-            </Text>
-          </View>
-        ))
-      )}
+      { /* Mood log */ }
+      <View style={styles.section}>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter existing"
+          value={moodInput}
+          onChangeText={setMoodLogInput}
+          placeholderTextColor="#999"
+        />
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
+          onPress={handleAddMoodLog}>
+          <Text style={styles.buttonText}>Add Mood Log</Text>
+        </TouchableOpacity>
+      </View>
+
+      { /* List mood logs */ }
+      <View style={styles.section}>
+        <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, { marginTop: 8 }]}
+          onPress={handleDeleteMoodLogs}>
+          <Text style={styles.buttonText}>Delete Mood Logs</Text>
+        </TouchableOpacity>
+        {moodLogs.length === 0 ? (
+          <Text style={styles.emptyText}>No mood logs found</Text>
+        ) : (
+          moodLogs.map((log) => (
+            <View key={log.id} style={styles.card}>
+              <Text style={styles.label}>{log.name}</Text>
+              <Text style={styles.secondaryText}>
+                Logged: {new Date(log.createdAt).toLocaleString()}
+              </Text>
+            </View>
+          ))
+        )}
+      </View>
+
+      { /* Tasks */ }
+      <View style={styles.section}>
+        <Text style={styles.subtitle}>Tasks ({tasks.length})</Text>
+
+        <View style={styles.card}>
+          <TextInput
+            style={styles.input}
+            placeholder="Task name"
+            value={taskName}
+            onChangeText={setTaskName}
+            placeholderTextColor="#999"
+          />
+          <TextInput
+            style={[styles.input, { marginTop: 8 }]}
+            placeholder="Task description"
+            value={taskDescription}
+            onChangeText={setTaskDescription}
+            placeholderTextColor="#999"
+          />
+          <TouchableOpacity
+            style={[styles.button, styles.buttonPrimary, { marginTop: 8 }]}
+            onPress={handleAddTask}>
+            <Text style={styles.buttonText}>Add Task</Text>
+          </TouchableOpacity>
+        </View>
+
+        {tasks.length === 0 ? (
+          <Text style={styles.emptyText}>No tasks found</Text>
+        ) : (
+          tasks.map((task) => (
+            <View key={task.id} style={styles.card}>
+              {editingTaskId === task.id ? (
+                <>
+                  <TextInput
+                    style={styles.input}
+                    value={editingTaskName}
+                    onChangeText={setEditingTaskName}
+                    placeholder="Task name"
+                    placeholderTextColor="#999"
+                  />
+                  <TextInput
+                    style={[styles.input, { marginTop: 8 }]}
+                    value={editingTaskDescription}
+                    onChangeText={setEditingTaskDescription}
+                    placeholder="Task description"
+                    placeholderTextColor="#999"
+                  />
+                  <TextInput
+                    style={[styles.input, { marginTop: 8 }]}
+                    value={editingTaskCompletionDate}
+                    onChangeText={setEditingTaskCompletionDate}
+                    placeholder="Completion date timestamp"
+                    keyboardType="numeric"
+                    placeholderTextColor="#999"
+                  />
+                  <View style={styles.buttonGroup}>
+                    <TouchableOpacity
+                      style={[
+                        styles.button,
+                        styles.buttonPrimary,
+                        { marginTop: 8 },
+                      ]}
+                      onPress={handleSaveTaskEdit}>
+                      <Text style={styles.buttonText}>Save</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.button,
+                        styles.buttonSecondary,
+                        { marginTop: 8 },
+                      ]}
+                      onPress={() => setEditingTaskId(null)}>
+                      <Text style={styles.buttonText}>Cancel</Text>
+                    </TouchableOpacity>
+                  </View>
+                </>
+              ) : (
+                <>
+                  <View style={styles.row}>
+                    <Text style={styles.label}>{task.name}</Text>
+                    <Text style={styles.value}>
+                      {task.marked ? 'Done' : 'Open'}
+                    </Text>
+                  </View>
+                  {task.description ? (
+                    <Text style={styles.secondaryText}>{task.description}</Text>
+                  ) : null}
+                  <Text style={styles.secondaryText}>
+                    Created: {new Date(task.createdAt).toLocaleString()}
+                  </Text>
+                  <Text style={styles.secondaryText}>
+                    Completion date:{' '}
+                    {task.completionDate
+                      ? new Date(task.completionDate).toLocaleString()
+                      : 'Not set'}
+                  </Text>
+                  <View style={styles.buttonGroup}>
+                    <TouchableOpacity
+                      style={[
+                        styles.button,
+                        styles.buttonSecondary,
+                        { marginTop: 8 },
+                      ]}
+                      onPress={() => handleToggleTaskMarked(task)}>
+                      <Text style={styles.buttonText}>
+                        {task.marked ? 'Unmark' : 'Mark Done'}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.button,
+                        styles.buttonPrimary,
+                        { marginTop: 8 },
+                      ]}
+                      onPress={() => startEditTask(task)}>
+                      <Text style={styles.buttonText}>Edit</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.button,
+                        { backgroundColor: '#b00020', marginTop: 8 },
+                      ]}
+                      onPress={() => handleDeleteTask(task.id)}>
+                      <Text style={styles.buttonText}>Delete</Text>
+                    </TouchableOpacity>
+                  </View>
+                </>
+              )}
+            </View>
+          ))
+        )}
+      </View>
     </ScrollView>
   );
 }
@@ -188,71 +518,85 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#f5f5f5',
   },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  section: {
+    marginBottom: 16,
+  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 16,
-    color: '#333',
   },
   subtitle: {
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 12,
-    color: '#555',
   },
-  levelSection: {
-    marginBottom: 24,
+  label: {
+    fontSize: 16,
+    fontWeight: '600',
   },
-  levelCard: {
+  value: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  secondaryText: {
+    fontSize: 12,
+    marginTop: 4,
+    opacity: 0.6,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontStyle: 'italic',
+    opacity: 0.6,
+  },
+  errorText: {
+    fontSize: 14,
+    marginBottom: 12,
+    fontWeight: '600',
+    color: '#b00020',
+  },
+  card: {
     backgroundColor: '#fff',
     padding: 16,
     borderRadius: 8,
+    marginBottom: 8,
     borderLeftWidth: 4,
-    borderLeftColor: '#FFD700',
+    borderLeftColor: '#000',
   },
-  levelRow: {
+  row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
   },
-  levelLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-  },
-  levelValue: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#FFD700',
-  },
-  buttonRow: {
+  buttonGroup: {
     flexDirection: 'row',
     gap: 12,
     marginTop: 12,
+    flexWrap: 'wrap',
   },
-  levelButton: {
+  button: {
     flex: 1,
-    backgroundColor: '#4CAF50',
     padding: 12,
     borderRadius: 6,
     alignItems: 'center',
+    minWidth: 90,
   },
-  xpButton: {
-    flex: 1,
-    backgroundColor: '#2196F3',
-    padding: 12,
-    borderRadius: 6,
-    alignItems: 'center',
+  buttonPrimary: {
+    backgroundColor: '#000',
+  },
+  buttonSecondary: {
+    backgroundColor: '#333',
   },
   buttonText: {
     color: '#fff',
     fontWeight: '600',
     fontSize: 14,
-  },
-  inputSection: {
-    marginBottom: 16,
-    gap: 8,
   },
   input: {
     backgroundColor: '#fff',
@@ -262,43 +606,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     borderWidth: 1,
     borderColor: '#ddd',
-  },
-  addButton: {
-    backgroundColor: '#007AFF',
-    padding: 12,
-    borderRadius: 6,
-    alignItems: 'center',
-  },
-  addButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  moodCard: {
-    backgroundColor: '#fff',
-    padding: 12,
-    marginBottom: 8,
-    borderRadius: 8,
-    borderLeftWidth: 4,
-    borderLeftColor: '#007AFF',
-  },
-  moodText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#333',
-  },
-  dateText: {
-    fontSize: 12,
-    color: '#999',
-    marginTop: 4,
-  },
-  emptyText: {
-    fontSize: 14,
-    color: '#999',
-    fontStyle: 'italic',
-  },
-  errorText: {
-    fontSize: 14,
-    color: '#d32f2f',
   },
 });

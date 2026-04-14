@@ -4,12 +4,9 @@ import HomeMoodButton from "../HomeMoodButton";
 
 export default function MoodComponent(){
     return(
-        <SafeAreaView>
-                            
-            <Text style={moodStyle.moodHeading}>How are you feeling today?</Text>
+        <SafeAreaView>           
+            <Text style={moodStyle.moodHeading} >How are you feeling today?</Text>
             <PresetMoods/>
-    
-
         </SafeAreaView>
     )
 }
@@ -29,10 +26,10 @@ function PresetMoods(){
 const moodStyle = StyleSheet.create({
     // grey background
     moodContainer: {
-        backgroundColor: '#f3f3f3',
+        backgroundColor: '#f3f3f3', //'#f3f3f3'
         borderRadius:13,
-        height: 110,
-        width: 380,
+        padding: 5,
+        paddingBottom: 0,
         marginLeft: 10,
         marginRight: 5,
         flex:0,
@@ -40,17 +37,16 @@ const moodStyle = StyleSheet.create({
 
     contentStyle: {
         alignContent:'center', 
-        marginTop: 15,
-        marginLeft: 5,
-        marginRight: 5,
-        height: 73,
+        marginTop: 5,
+        height: 80,
 
     },
 
     moodHeading: {
-        color:'#04040f',
+        color:'#000000',
         fontWeight:'semibold',
         fontSize: 17,
+        marginTop: 10,
         marginBottom: 9,
         marginLeft: 13,
   }

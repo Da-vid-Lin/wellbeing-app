@@ -1,5 +1,5 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -131,6 +131,8 @@ export default function RoutineDetailScreen() {
     }
 
     return (
+        <>
+        <Stack.Screen options={{ title: 'Edit Routine' }} />
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <Text style={styles.title}>Edit Routine</Text>
 
@@ -229,6 +231,7 @@ export default function RoutineDetailScreen() {
             </Pressable>
 
         </ScrollView>
+        </>
     );
 }
 
