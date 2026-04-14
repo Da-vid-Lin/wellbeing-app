@@ -29,6 +29,7 @@ export default function SleepDisplay(){
 
     const loadSleepLogs = async () => {
         const allSleepLogs = (await getAllSleepLogs(db) as SleepLogType[]);
+        allSleepLogs.sort(function(a,b){return b.sleepTime - a.sleepTime})
         setSleepLogs(allSleepLogs);
     }
 
@@ -152,9 +153,11 @@ export default function SleepDisplay(){
             Alert.alert("Enter a number less than 24 hours");
             return;
         }
-        setHoursSleepGoal(parseInt(newHoursSleepGoal));
+        var i = parseInt(newHoursSleepGoal)
+        setHoursSleepGoal(i);
         countSleepGoalsMetInWeek();
         setEditGoals(false);
+        
     }
 
     const calcSleepHours = (sleepTime:number, wakeTime: number) => {
@@ -172,9 +175,7 @@ export default function SleepDisplay(){
 
     const getSleepLogsPastWeek = async () => {
         const lastWeek = Date.now() - 7 * 24 * 60 * 60 * 1000;
-        //console.log(new Date(lastWeek));
         const weekSleepLogs = (await getSleepLogsByDateRange(db, lastWeek, Date.now()) as SleepLogType[]);
-        //console.log(weekSleepLogs);
         return weekSleepLogs; 
     }
 
@@ -187,7 +188,6 @@ export default function SleepDisplay(){
             }
         }
         setGoalsMetWeek(count);
-        console.log(goalsMetWeek);
     }
 
     useEffect(() => {
@@ -202,7 +202,7 @@ export default function SleepDisplay(){
 
         initAndLoadData();
         countSleepGoalsMetInWeek();
-    }, [db]);
+    }, [db, countSleepGoalsMetInWeek]);
 
     return(
         <ScrollView style={styles.container}>
@@ -231,7 +231,7 @@ export default function SleepDisplay(){
                             {(goalsMetWeek > 0) ? (
                                 <>
                                 <View style={styles.cardAlert}>
-                                    <Text style={styles.cardAlertText}>You've met this goal {goalsMetWeek} times in the last week!</Text>
+                                    <Text style={styles.cardAlertText}>You've met this goal {goalsMetWeek} times!</Text>
                                 </View>
                                 </>
                             ):(
