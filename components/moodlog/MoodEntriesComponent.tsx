@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import PreviousEntryComponent from "./PreviousEntryComponent";
-import AddButton from "../TaskButton";
+import AddButton from "../AddButton";
 
 export default function MoodEntriesComponent(){
     const makeEntry = () => {
