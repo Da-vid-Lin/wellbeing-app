@@ -74,7 +74,7 @@ export default function CustomMoodComponent(){
     }
 
     try {
-        await getMoodIDByNameCreateOtherwise(db, moodInput.trim());
+        await getMoodIDByNameCreateOtherwise(db, moodInput.trim().toLowerCase());
         await loadAllData();
         setMoodInput('');
         setError(null);

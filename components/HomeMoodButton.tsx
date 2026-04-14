@@ -17,7 +17,7 @@ export default function HomeMoodButton(props: HMBprops){
         fontsize = 40;
     }
 
-    if (props.mood=="Happy"){
+    if (props.mood=="happy"){
         icon="smile";
         color = "#c66000a3";
         bgcolor ="#ffe8a5";
