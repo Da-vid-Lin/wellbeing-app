@@ -1,9 +1,9 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
-import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, deleteAllMoods, deleteAllMoodLogs, getMoodIDByName } from '../../services/MoodService';
-import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../../services/TaskService';
+import { getLevelData, initializeLevel, setLevel, setXp, } from '../services/LevelService';
+import { createMoodLog, deleteAllMoodLogs, deleteAllMoods, getAllMoodLogs, getAllMoods, getMoodIDByName, getMoodIDByNameCreateOtherwise } from '../services/MoodService';
+import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../services/TaskService';
 
 type MoodType = {
   id: number;
