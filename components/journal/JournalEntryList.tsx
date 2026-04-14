@@ -1,11 +1,11 @@
-import { useFocusEffect } from '@react-navigation/native';
-import { ScrollView, StyleSheet, Text, View, FlatList, Pressable } from "react-native";
-import { getAllJournals } from "../../services/JournalService";
-import { useState, useCallback } from "react";
-import { useSQLiteContext } from "expo-sqlite";
-import { useRouter } from "expo-router";
-import AddButton from "../AddButton";
 import { setIsAuth, useJournalContext } from "@/context/JournalContext";
+import { useFocusEffect } from '@react-navigation/native';
+import { useRouter } from "expo-router";
+import { useSQLiteContext } from "expo-sqlite";
+import { useCallback, useState } from "react";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { getAllJournals } from "../../services/JournalService";
+import AddButton from "../AddButton";
 
 type JournalEntryRow = {
     id: number;
@@ -73,8 +73,8 @@ export default function JournalEntryList() {
                 }
                 style={styles.list}
             />
+            <AddButton label="Set Password" route="/journal/editJournalPasswd" />
             <AddButton label="+ New Entry" route="/journal/createJournalEntry" />
-            <AddButton label="Set password" route="/journal/editJournalPasswd" />
         </View>
     );
 }
