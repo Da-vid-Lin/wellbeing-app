@@ -63,10 +63,11 @@ export async function updateRoutine(
     end: string,
     interval: string,
     description?: string,
+    scheduleId?: number | null,
 ): Promise<number> {
     const result = await db.runAsync(
-        'UPDATE routine SET name = ?, description = ?, start = ?, end = ?, interval = ? WHERE id = ?',
-        [name, description || null, start, end, interval, id]
+        'UPDATE routine SET name = ?, description = ?, start = ?, end = ?, interval = ?, scheduleId = ? WHERE id = ?',
+        [name, description || null, start, end, interval, scheduleId || null, id]
     );
     return result.changes;
 }
