@@ -1,12 +1,26 @@
 // Class that stores the user's sleep and waking goals
 
 export default class SleepGoal {
-    private sleepTimeGoal: Date;
-    private wakeTimeGoal: Date;
+    private static instance: SleepGoal;
+    private static sleepTimeGoal: Date;
+    private static wakeTimeGoal: Date;
 
-    public constructor(sleepTimeGoal: Date, wakeTimeGoal: Date) {
-        this.sleepTimeGoal = sleepTimeGoal;
-        this.wakeTimeGoal = wakeTimeGoal;
+    private constructor(sleepTimeGoal: Date, wakeTimeGoal: Date) {
+        // if instance already exists
+        if (Boolean(SleepGoal.instance)){
+            return SleepGoal.instance;
+        }
+
+        SleepGoal.instance = this;
+        SleepGoal.sleepTimeGoal = sleepTimeGoal;
+        SleepGoal.wakeTimeGoal = wakeTimeGoal;
+    }
+
+    public static getInstance (sleepTimeGoal: Date, wakeTimeGoal: Date) : SleepGoal {
+        if (Boolean(SleepGoal.instance)){
+            return SleepGoal.instance;
+        }
+        return new SleepGoal(sleepTimeGoal, wakeTimeGoal);
     }
 
     // Methods
@@ -14,16 +28,16 @@ export default class SleepGoal {
         // Needs validation - annie
         // eg wake time > sleeptime, 
         // sleeptime != waketime
-        this.sleepTimeGoal = sleepTimeGoal;
-        this.wakeTimeGoal = wakeTimeGoal;
+        SleepGoal.sleepTimeGoal = sleepTimeGoal;
+        SleepGoal.wakeTimeGoal = wakeTimeGoal;
     }
 
     public getSleepTimeGoal(): Date { 
-        return this.sleepTimeGoal; 
+        return SleepGoal.sleepTimeGoal; 
     }
 
     public getWakeTimeGoal(): Date { 
-        return this.wakeTimeGoal; 
+        return SleepGoal.wakeTimeGoal; 
     }
 
 }
