@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import * as SQLite from 'expo-sqlite';
+import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
@@ -12,7 +12,6 @@ import {
     View
 } from 'react-native';
 
-import { initializeDatabase } from '../services/CreateDatabase';
 import {
     getTask,
     markTask,
@@ -30,7 +29,7 @@ type TaskRow = {
 
 export default function TasksScreen() {
     const router = useRouter();
-    const [db, setDb] = useState<SQLite.SQLiteDatabase | null>(null);
+    const db = useSQLiteContext();
     const [tasks, setTasks] = useState<TaskRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -40,7 +39,7 @@ export default function TasksScreen() {
     const [lookupTask, setLookupTask] = useState<TaskRow | null>(null);
 
     const loadTasks = useCallback(
-        async (database: SQLite.SQLiteDatabase, keyword = searchText, status = statusFilter) => {
+        async (database=db, keyword = searchText, status = statusFilter) => {
             const filteredTasks = (await searchTasks(database, keyword, status)) as TaskRow[];
             setTasks(filteredTasks);
         },
@@ -50,9 +49,7 @@ export default function TasksScreen() {
     useEffect(() => {
         const init = async () => {
             try {
-                const database = await initializeDatabase();
-                setDb(database);
-                await loadTasks(database);
+                await loadTasks();
             } catch (err) {
                 setError(err instanceof Error ? err.message : 'Failed to load tasks');
             } finally {
@@ -69,7 +66,7 @@ export default function TasksScreen() {
                 return;
             }
 
-            loadTasks(db);
+            loadTasks();
 
             if (lookupTask?.id) {
                 getTask(db, lookupTask.id).then((task) => {
@@ -94,7 +91,7 @@ export default function TasksScreen() {
             const completionDate = !Boolean(task.marked) ? Number(new Date()) : 0;
 
             await markTask(db, task.id ,!Boolean(task.marked), completionDate);
-            await loadTasks(db);
+            await loadTasks();
             if (lookupTask?.id === task.id) {
                 const refreshedTask = (await getTask(db, task.id)) as TaskRow | null;
                 setLookupTask(refreshedTask);
@@ -150,8 +147,6 @@ export default function TasksScreen() {
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-            <Text style={styles.title}>Task Backend Test</Text>
-            <Text style={styles.subtitle}>Read and look up tasks from `TaskService`.</Text>
 
             {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
 
