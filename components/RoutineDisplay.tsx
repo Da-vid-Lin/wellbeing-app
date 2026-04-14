@@ -7,6 +7,10 @@ import { getAllRoutines, markRoutine } from '../services/RoutineService';
 import { getAllSchedules } from '../services/ScheduleService';
 import AddButton from './AddButton';
 
+// Hard coding tasks to reset every 5mins to for demo
+const FIVE_MINUTES_MS = 5 * 60 * 1000;
+let lastResetTime = Date.now();
+
 type RoutineRow = {
     id: number;
     name: string;
@@ -42,6 +46,17 @@ export default function RoutineDisplay() {
     useFocusEffect(
         useCallback(() => {
             async function loadData() {
+
+                const now = Date.now();
+
+                const timeLeft = FIVE_MINUTES_MS - (now - lastResetTime);
+                console.log(`Time until next reset: ${Math.ceil(timeLeft / 1000)}s`);
+
+                if (now - lastResetTime >= FIVE_MINUTES_MS) {
+                    await db.runAsync('UPDATE routine SET marked = 0');
+                    lastResetTime = now;
+                }
+
                 const routines = await getAllRoutines(db) as RoutineRow[];
                 const schedules = await getAllSchedules(db) as ScheduleRow[];
 
