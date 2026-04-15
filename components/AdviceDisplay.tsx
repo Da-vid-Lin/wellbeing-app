@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#3f9ea8',
     },
     tagText: {
-        color: '#555',
+        color: '#fff',
     },
     tagTextActive: {
         color: '#fff',
