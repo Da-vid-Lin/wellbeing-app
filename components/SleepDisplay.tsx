@@ -204,7 +204,7 @@ export default function SleepDisplay(){
     }, [db, loadSleepLogs, countSleepGoalsMetInWeek]);
 
     return(
-        <ScrollView style={styles.container}>
+        <View style={styles.container}>
             <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>Sleep Goal</Text>
@@ -261,12 +261,12 @@ export default function SleepDisplay(){
                     )} 
                 </View>
             </View>
-            <View style={styles.section}>
+
+            <ScrollView style={styles.section} persistentScrollbar>
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>Sleep History</Text>
                     
                 </View>
-                <AddButton label="+ New Sleep Log" route="/sleep/createSleepLog"></AddButton>
                 {
                     sleepLogs.length === 0 ? (
                         <Text style={styles.emptyText}>No sleep history found.</Text>
@@ -346,16 +346,26 @@ export default function SleepDisplay(){
                         ))
                     )
                 }
-            </View>
-        </ScrollView>
+            </ScrollView>
+
+            <AddButton label="+ New Sleep Log" route="/sleep/createSleepLog"></AddButton>
+        </View>
         
     ) ;
 }
 
 const styles = StyleSheet.create({
     container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 16,
+        shadowColor: '#000',
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 2,
     },
     section: {
         backgroundColor: '#FFFFFF',

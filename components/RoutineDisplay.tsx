@@ -174,7 +174,7 @@ export default function RoutineDisplay() {
             </View>
 
             {/* Shcedules */}
-            <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.scrollArea} persistentScrollbar>
                 {groups.length === 0 ? 
                     <Text style={styles.empty}>No routines yet.</Text>
                     : groups.map(renderScheduleGroup)

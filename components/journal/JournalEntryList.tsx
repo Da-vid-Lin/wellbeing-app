@@ -65,6 +65,7 @@ export default function JournalEntryList() {
                 ) : null}
             </View>
             <FlatList
+                persistentScrollbar
                 data={entries}
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={createEntryBlock}

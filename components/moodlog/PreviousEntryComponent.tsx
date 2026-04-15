@@ -1,12 +1,12 @@
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, Pressable, TouchableOpacity, Modal, Alert } from "react-native";
+import { Alert, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { initializeLevel } from '../../services/LevelService';
-import { getAllMoodLogs, getAllMoods, deleteMoodLog } from '../../services/MoodService';
+import { deleteMoodLog, getAllMoodLogs, getAllMoods } from '../../services/MoodService';
+import AddButton from '../AddButton';
 import HomeMoodButton from "../HomeMoodButton";
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-
 
 
 // displays previous entries
@@ -89,7 +89,7 @@ export default function PreviousEntryComponent(){
     }
     
     return(
-        <View style={styles.container}>
+        <View style={styles.section}>
             <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
             
             {/* list of previous mood entries */}
@@ -150,11 +150,26 @@ export default function PreviousEntryComponent(){
                 )}
 
             </ScrollView> 
+            
+            <AddButton label="+ New Mood Log" route="/moods/createMood"/>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
+    section: {
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 16,
+        shadowColor: '#000',
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 2,
+    },
+    
     container: {
         height:'100%',
     },

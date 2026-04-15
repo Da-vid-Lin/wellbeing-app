@@ -1,83 +1,21 @@
-import { Alert, StyleSheet, View } from "react-native";
-import AddButton from "../../components/AddButton";
+import { StyleSheet, View } from "react-native";
 import PreviousEntryComponent from "../../components/moodlog/PreviousEntryComponent";
 
 export default function MoodScreen(){
-    const makeEntry = () => {
-        Alert.alert("clicked");
-    }
     return(
-        <View style={styles.container}>  
-            <AddButton label="+ New Mood Log" route=".././moods/createMood"/>
-            <View style={styles.container}>
-                <PreviousEntryComponent/>
-            </View>
+        <View style={styles.container}>
+            <PreviousEntryComponent/>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
     container: {
-    flex: 1,
-    padding:10,
-    backgroundColor: '#f5f5f5',
-    },
-
-    entriesHeading: {
-        color:'#000000',
-        fontWeight:'semibold',
-        fontSize: 30,
-        paddingTop: 20,
-        paddingBottom: 25,
-        paddingLeft: 15,
-        backgroundColor: '#ffffff'
-  },
-  button: {
-    width: 380,
-    paddingLeft: 30,
-    marginBottom: 10
-  },
-    // grey background
-    moodContainer: {
-        backgroundColor: '#dbdbdb', //'#f3f3f3'
         flex: 1,
-        columnGap: 0,
-        rowGap: 0,
-        width: 410,
-        minHeight: 660
+        backgroundColor: '#F0F4F8',
+        paddingHorizontal: 16,
+        paddingTop: 16,
     },
-
-
-
-    AddContainer: {
-        flex: 1,
-        flexDirection: 'row',
-        columnGap: 120,
-        maxHeight: 80
-    },
-
-        imgStyle: {
-        width: 50,
-        height: 50,
-    },
-
-    addEntryText: {
-        fontSize: 25,
-        paddingTop: 15,
-        paddingLeft: 80,
-        marginLeft: 25,
-        marginTop: 20,
-        backgroundColor:'#69BCFF',
-        color:'#ffffff',
-        width: 350,
-    },
-
-    contentStyle: {
-        alignContent:'center', 
-        marginTop: 5,
-        height: 80,
-
-    },
-})
+});
 
 

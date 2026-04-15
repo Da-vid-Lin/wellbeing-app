@@ -7,9 +7,9 @@ import {
     StyleSheet,
     Text,
     TextInput,
-    TouchableOpacity,
     View
 } from 'react-native';
+import AddButton from './AddButton';
 
 import {
     getTask,
@@ -59,12 +59,6 @@ export default function TasksScreen() {
             }
         }, [db, lookupTask?.id, loadTasks])
     );
-
-    const handleAddTask = async () => {
-        router.push({
-            pathname: '/tasks/createTasks',
-        });
-    };
 
     const handleToggleMarked = async (task: TaskRow) => {
         if (!db) {
@@ -121,100 +115,100 @@ export default function TasksScreen() {
     };
 
     return (
-        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <View style={styles.section}>
 
-            {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
+        {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
 
-            <View style={styles.card}>
-                {/* Create Task Button */}
-                <Pressable style={[styles.button, styles.primaryButton]} onPress={handleAddTask}>
-                    <Text style={styles.buttonText}>+ New Task</Text>
-                </Pressable>
+        <View style={styles.card}>
+            <Text style={styles.cardTitle}>Search Tasks</Text>
+            <TextInput
+                style={styles.input}
+                placeholder="Search tasks"
+                value={searchText}
+                onChangeText={handleSearchTask}
+            />
+            <View style={styles.rowButtons}>
+                {(['all', 'completed', 'incompleted'] as const).map((filter) => (
+                    <Pressable
+                        key={filter}
+                        style={({ pressed }) => [
+                            styles.smallButton,
+                            statusFilter === filter ? styles.primaryButton : styles.secondaryButton,
+                            pressed && styles.pressedButton,
+                        ]}
+                        onPress={() => handleStatusFilterChange(filter)}>
+                        <Text style={styles.buttonText}>
+                            {filter === 'all' ? 'All' : filter === 'completed' ? 'Completed' : 'Incomplete'}
+                        </Text>
+                    </Pressable>
+                ))}
             </View>
+        </View>
 
-            <View style={styles.card}>
-                {/* Search tasks */}
-                <Text style={styles.cardTitle}>Search Tasks</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder="Search tasks"
-                    value={searchText}
-                    onChangeText={handleSearchTask}
-                />
-                <View style={styles.rowButtons}>
-                    <TouchableOpacity
-                        style={[
-                            styles.smallButton,
-                            statusFilter === 'all' ? styles.primaryButton : styles.secondaryButton,
-                        ]}
-                        onPress={() => handleStatusFilterChange('all')}>
-                        <Text style={styles.buttonText}>All</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        style={[
-                            styles.smallButton,
-                            statusFilter === 'completed' ? styles.primaryButton : styles.secondaryButton,
-                        ]}
-                        onPress={() => handleStatusFilterChange('completed')}>
-                        <Text style={styles.buttonText}>Completed</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        style={[
-                            styles.smallButton,
-                            statusFilter === 'incompleted' ? styles.primaryButton : styles.secondaryButton,
-                        ]}
-                        onPress={() => handleStatusFilterChange('incompleted')}>
-                        <Text style={styles.buttonText}>Incomplete</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
-            
-            <View style={styles.card}>
-                <Text style={styles.cardTitle}>All Tasks ({tasks.length})</Text>
-                {tasks.length === 0 ? (
-                    <Text style={styles.helperText}>No tasks yet.</Text>
-                ) : (
-                    tasks.map((task) => (
-                        <View key={task.id} style={styles.taskRow}>
-                            <View style={styles.taskTextBlock}>
-                                <Text style={styles.taskName}>{task.name}</Text>
-                                <Text style={styles.helperText}>
-                                    {task.description || 'No description'}
-                                </Text>
-                                <Text style={styles.helperText}>
-                                    Completed: {task.completionDate ? new Date(task.completionDate).toLocaleString() : 'Incomplete'}
-                                </Text>
-                                <Text style={styles.helperText}>
-                                    Created: {new Date(task.createdAt).toLocaleString()}
-                                </Text>
-                            </View>
-                            <View style={styles.rowButtons}>
-                                <TouchableOpacity
-                                    style={[styles.smallButton, styles.secondaryButton]}
-                                    onPress={() => handleToggleMarked(task)}>
-                                    <Text style={styles.buttonText}>
-                                        {task.marked ? '☑' : '☐'}
-                                    </Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={[styles.smallButton, styles.secondaryButton]}
-                                    onPress={() => handleEditTask(task)}>
-                                    <Text style={styles.buttonText}>Edit</Text>
-                                </TouchableOpacity>
-                            </View>
+        <ScrollView style={styles.card} persistentScrollbar>
+            <Text style={styles.cardTitle}>All Tasks ({tasks.length})</Text>
+            {tasks.length === 0 ? (
+                <Text style={styles.helperText}>No tasks yet.</Text>
+            ) : (
+                tasks.map((task) => (
+                    <View key={task.id} style={styles.taskRow}>
+                        <View style={styles.taskTextBlock}>
+                            <Text style={styles.taskName}>{task.name}</Text>
+                            <Text style={styles.helperText}>
+                                {task.description || 'No description'}
+                            </Text>
+                            <Text style={styles.helperText}>
+                                Completed: {task.completionDate ? new Date(task.completionDate).toLocaleString() : 'Incomplete'}
+                            </Text>
+                            <Text style={styles.helperText}>
+                                Created: {new Date(task.createdAt).toLocaleString()}
+                            </Text>
                         </View>
-                    ))
-                )}
-            </View>
+                        <View style={styles.rowButtons}>
+                            <Pressable
+                                style={({ pressed }) => [
+                                    styles.smallButton,
+                                    styles.secondaryButton,
+                                    pressed && styles.pressedButton,
+                                ]}
+                                onPress={() => handleToggleMarked(task)}>
+                                <Text style={styles.buttonText}>
+                                    {task.marked ? '☑' : '☐'}
+                                </Text>
+                            </Pressable>
+                            <Pressable
+                                style={({ pressed }) => [
+                                    styles.smallButton,
+                                    styles.secondaryButton,
+                                    pressed && styles.pressedButton,
+                                ]}
+                                onPress={() => handleEditTask(task)}>
+                                <Text style={styles.buttonText}>Edit</Text>
+                            </Pressable>
+                        </View>
+                    </View>
+                ))
+            )}
         </ScrollView>
-    );
+
+        <AddButton label="+ New Routine" route="/tasks/createTasks" />
+    </View>
+);
 }
 
 
 const styles = StyleSheet.create({
-    container: {
+    section: {
         flex: 1,
-        backgroundColor: '#f4f1ea',
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 16,
+        shadowColor: '#000',
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 2,
     },
     content: {
         padding: 16,
@@ -238,6 +232,15 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     card: {
+        backgroundColor: '#fffdf8',
+        borderRadius: 14,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: '#ddd6c7',
+        marginBottom: 16,
+    },
+    card1: {
+        flex: 1,
         backgroundColor: '#fffdf8',
         borderRadius: 14,
         padding: 16,
@@ -328,5 +331,8 @@ const styles = StyleSheet.create({
     },
     pressed: {
         opacity: 0.7,
+    },
+    scrollArea: {
+        flex: 1,
     },
 });
