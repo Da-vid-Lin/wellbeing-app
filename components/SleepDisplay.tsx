@@ -195,11 +195,7 @@ export default function SleepDisplay(){
                 await loadSleepLogs();
             }
             catch (err){
-<<<<<<< HEAD:components/sleepDisplay.tsx
                 Alert.alert("Error", "An error occurred while attempting to load the sleep logs");
-=======
-                Alert.alert(err + "Error")
->>>>>>> dffb7411bd961c38af25a51f0cc5a85fe8d1b254:components/SleepDisplay.tsx
             }
         }
 
