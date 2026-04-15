@@ -70,7 +70,7 @@ export default function AdviceDisplay() {
             />
             <ScrollView
                 horizontal
-                showsHorizontalScrollIndicator={false}
+                persistentScrollbar
                 style={styles.tagRow}
                 contentContainerStyle={styles.tagRowContent}
             >
@@ -130,16 +130,19 @@ const styles = StyleSheet.create({
         fontSize: 14,
     },
     tagRow: {
+        height: 56,
         marginBottom: 12,
         flexGrow: 0,
     },
     tagRowContent: {
+        height: 56,
         gap: 8,
         paddingRight: 8,
     },
     tag: {
+        height: 36,
         paddingHorizontal: 14,
-        paddingVertical: 6,
+        paddingVertical: 5, 
         borderRadius: 20,
         borderWidth: 1,
         borderColor: '#ccc',
@@ -150,7 +153,6 @@ const styles = StyleSheet.create({
         borderColor: '#333',
     },
     tagText: {
-        fontSize: 13,
         color: '#555',
     },
     tagTextActive: {
