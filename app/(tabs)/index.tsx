@@ -34,10 +34,8 @@ export default function Index() {
   	return (
     	<ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
     		<View style={styles.section}>
-				<View style={styles.content}>
-					<WelcomeMessage/>
-					<MoodComponent/>
-				</View>
+				<WelcomeMessage/>
+				<MoodComponent/>
       		</View>
 
             <View style={styles.section}>
@@ -101,10 +99,6 @@ const styles = StyleSheet.create({
     	elevation: 2,
   	},
 
-	content: {
-		minHeight: 220,
-	},
-
     sectionHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -131,9 +125,6 @@ const styles = StyleSheet.create({
     	color:'#000000',
         fontWeight: '700',
     	fontSize: 25,
-    	marginLeft: 10,
-    	marginTop: 15,
-    	marginBottom: 0
   	},
 
     linkButton: {
