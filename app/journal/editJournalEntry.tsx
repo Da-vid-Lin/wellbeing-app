@@ -1,6 +1,6 @@
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useState, useEffect } from "react";
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { updateJournal, getJournal, deleteJournal } from "@/services/JournalService";
 
@@ -71,6 +71,7 @@ export default function EditJournalEntry() {
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+            <Stack.Screen options={{ title: "Edit Journal Entry" }} />
             <Text style={styles.title}>Edit Journal Entry</Text>
 
             <View style={styles.card}>

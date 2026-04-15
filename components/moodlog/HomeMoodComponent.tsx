@@ -48,9 +48,9 @@ const moodStyle = StyleSheet.create({
         fontWeight:'semibold',
         fontSize: 17,
         marginTop: 10,
-        marginBottom: 9,
+        marginBottom: 10,
         marginLeft: 13,
-  }
+    }
 })
 
 

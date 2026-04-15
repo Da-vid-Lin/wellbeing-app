@@ -1,7 +1,7 @@
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { setIsAuth, setPassword, useJournalContext } from "@/context/JournalContext";
 import { useState } from "react";
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 
 export default function EditJournalPasswd() {
     const { state, dispatch } = useJournalContext();
@@ -51,6 +51,7 @@ export default function EditJournalPasswd() {
     
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+            <Stack.Screen options={{ title: "Journal Password" }} />
             <Text style={styles.title}>Lock journal</Text>
 
             <View style={styles.card}>

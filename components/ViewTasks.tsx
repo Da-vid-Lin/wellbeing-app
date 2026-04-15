@@ -191,7 +191,7 @@ export default function TasksScreen() {
             )}
         </ScrollView>
 
-        <AddButton label="+ New Routine" route="/tasks/createTasks" />
+        <AddButton label="+ New Task" route="/tasks/createTasks" />
     </View>
 );
 }

@@ -195,7 +195,7 @@ export default function SleepDisplay(){
                 await loadSleepLogs();
             }
             catch (err){
-                Alert.alert(err + "Error")
+                Alert.alert("Error", "An error occurred while attempting to load the sleep logs");
             }
         }
 
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFFFFF',
         borderRadius: 10,
         paddingHorizontal: 14,
-        paddingVertical: 10,
+        paddingVertical: 12,
         marginHorizontal:5,
         fontSize: 15,
         color: '#1A2B3C',
