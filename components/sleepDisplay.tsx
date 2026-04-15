@@ -1,6 +1,6 @@
 import {View, Text, StyleSheet, TextInput, ScrollView, Pressable, Alert} from 'react-native';
 import { useEffect, useState } from 'react';
-import AddButton from './TaskButton';
+import AddButton from './AddButton';
 import { getSleepLog, getAllSleepLogs, updateSleepLog, deleteSleepLog, getSleepLogsByDateRange } from '@/services/SleepService';
 import { useSQLiteContext } from 'expo-sqlite';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
@@ -196,7 +196,7 @@ export default function SleepDisplay(){
                 await loadSleepLogs();
             }
             catch (err){
-                Alert.alert("Error")
+                Alert.alert("Error", "An error occurred while attempting to load the sleep logs");
             }
         }
 
