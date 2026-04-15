@@ -99,7 +99,7 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
         <TouchableOpacity
               style={styles.addBtn}
                 onPress={async () => {await handleAddMoodLog(); }}>
-                <Text style={styles.addBtnText}>Add Mood</Text>
+                <Text style={styles.addBtnText}>Log Mood</Text>
           </TouchableOpacity>
       </View>
 
@@ -117,7 +117,8 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         paddingVertical: 12,
         alignItems: 'center',
-        margin: 8,
+        marginTop: 12,
+        marginBottom: 12,
     },
     addBtnText: {
         color: '#FFFFFF',
