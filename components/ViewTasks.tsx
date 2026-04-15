@@ -1,6 +1,8 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useState } from 'react';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+
 import {
     Pressable,
     ScrollView,
@@ -173,7 +175,7 @@ export default function TasksScreen() {
                                     ]}
                                     onPress={() => handleToggleMarked(task)}>
                                     <Text style={styles.buttonText}>
-                                        {task.marked ? '☑' : '☐'}
+                                        {task.marked ? (<FontAwesome6 name="check" size="18" />) : (<FontAwesome6 name="list-check" size="18" />)}
                                     </Text>
                                 </Pressable>
                                 <Pressable
