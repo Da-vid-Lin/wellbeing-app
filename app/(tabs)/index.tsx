@@ -46,9 +46,6 @@ const styles = StyleSheet.create({
   	welcomeMessage: {
     	color:'#000000',
     	fontSize: 25,
-    	marginLeft: 10,
-    	marginTop: 35,
-    	marginBottom: 0
   	},
 });
 
@@ -62,6 +59,6 @@ function WelcomeMessage(){
         timeMessage = "afternoon";
     }
     return(
-        <Text style={styles.welcomeMessage}>Good {timeMessage}, name!</Text>
+        <Text style={styles.welcomeMessage}>Good {timeMessage}!</Text>
     )
 }
