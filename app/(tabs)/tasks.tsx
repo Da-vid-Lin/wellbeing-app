@@ -1,12 +1,10 @@
 import { StyleSheet, View } from 'react-native';
-import RoutineDisplay from '../../components/RoutineDisplay';
-import TaskDisplay from '../../components/TaskDisplay';
+import TaskDisplay from "../../components/ViewTasks";
 
-export default function TasksScreen() {
+export default function TabLayout() {
     return (
         <View style={styles.container}>
             <TaskDisplay />
-            <RoutineDisplay />
         </View>
     );
 }

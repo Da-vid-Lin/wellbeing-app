@@ -1,11 +1,11 @@
-import { useFocusEffect } from '@react-navigation/native';
-import { ScrollView, StyleSheet, Text, View, FlatList, Pressable } from "react-native";
-import { getAllJournals } from "../../services/JournalService";
-import { useState, useCallback } from "react";
-import { useSQLiteContext } from "expo-sqlite";
-import { useRouter } from "expo-router";
-import AddButton from "../AddButton";
 import { setIsAuth, useJournalContext } from "@/context/JournalContext";
+import { useFocusEffect } from '@react-navigation/native';
+import { useRouter } from "expo-router";
+import { useSQLiteContext } from "expo-sqlite";
+import { useCallback, useState } from "react";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { getAllJournals } from "../../services/JournalService";
+import AddButton from "../AddButton";
 
 type JournalEntryRow = {
     id: number;
@@ -41,10 +41,10 @@ export default function JournalEntryList() {
         return (
             <Pressable
                 style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-                onPress={() => router.push({ pathname: '/journal/EditJournalEntry', params: { id: item.id } })}
+                onPress={() => router.push({ pathname: '/journal/editJournalEntry', params: { id: item.id } })}
             >
                 <Text style={styles.rowName}>{item.title}</Text>
-                <Text style={styles.rowDesc}>Created at: {date.toUTCString()}</Text>
+                <Text style={styles.rowDesc}>Created at: {date.toLocaleString()}</Text>
             </Pressable>
         );
     }
@@ -65,6 +65,7 @@ export default function JournalEntryList() {
                 ) : null}
             </View>
             <FlatList
+                persistentScrollbar
                 data={entries}
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={createEntryBlock}
@@ -73,8 +74,8 @@ export default function JournalEntryList() {
                 }
                 style={styles.list}
             />
-            <AddButton label="+ New Entry" route="/journal/CreateJournalEntry" />
-            <AddButton label="Set password" route="/journal/EditJournalPasswd" />
+            <AddButton label="Set Password" route="/journal/editJournalPasswd" />
+            <AddButton label="+ New Journal Entry" route="/journal/createJournalEntry" />
         </View>
     );
 }

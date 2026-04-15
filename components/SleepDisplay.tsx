@@ -1,11 +1,11 @@
-import {View, Text, StyleSheet, TextInput, ScrollView, Pressable, Alert} from 'react-native';
-import { useEffect, useState } from 'react';
-import AddButton from './AddButton';
-import { getSleepLog, getAllSleepLogs, updateSleepLog, deleteSleepLog, getSleepLogsByDateRange } from '@/services/SleepService';
-import { useSQLiteContext } from 'expo-sqlite';
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { deleteSleepLog, getAllSleepLogs, getSleepLogsByDateRange, updateSleepLog } from '@/services/SleepService';
 import { formatDateTime, timestampToDate } from '@/utils/formatTime';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import AddButton from './AddButton';
 
 type SleepLogType = {
     id: number;
@@ -27,11 +27,11 @@ export default function SleepDisplay(){
 
     const [goalsMetWeek, setGoalsMetWeek] = useState(0);
 
-    const loadSleepLogs = async () => {
+    const loadSleepLogs = useCallback(async () => {
         const allSleepLogs = (await getAllSleepLogs(db) as SleepLogType[]);
-        allSleepLogs.sort(function(a,b){return b.sleepTime - a.sleepTime})
+        allSleepLogs.sort((a, b) => b.sleepTime - a.sleepTime);
         setSleepLogs(allSleepLogs);
-    }
+    }, [db]);
 
     const startEditLog = (log: SleepLogType) => {
         setEditingLogId(log.id);
@@ -85,7 +85,7 @@ export default function SleepDisplay(){
             await deleteSleepLog(db, id)
             await loadSleepLogs();
         } catch (err){
-            Alert.alert('Error deleting');
+            Alert.alert(err + 'Error deleting');
         }
         
     }
@@ -153,7 +153,7 @@ export default function SleepDisplay(){
             Alert.alert("Enter a number less than 24 hours");
             return;
         }
-        var i = parseInt(newHoursSleepGoal)
+        let i = parseInt(newHoursSleepGoal)
         setHoursSleepGoal(i);
         countSleepGoalsMetInWeek();
         setEditGoals(false);
@@ -165,30 +165,29 @@ export default function SleepDisplay(){
     } 
 
     const calcSleepMins = (sleepTime:number, wakeTime: number) => {
-        var totalMins = Math.abs(sleepTime - wakeTime) / 6e4;
+        let totalMins = Math.abs(sleepTime - wakeTime) / 6e4;
         return totalMins - calcSleepHours(sleepTime,wakeTime)*60 
     } 
 
-    const sleepGoalMet = (sleepTime:number, wakeTime:number) => {
-        return calcSleepHours(sleepTime,wakeTime) >= hoursSleepGoal;
-    }
+    const sleepGoalMet = useCallback((sleepTime: number, wakeTime: number) => {
+        return calcSleepHours(sleepTime, wakeTime) >= hoursSleepGoal;
+    }, [hoursSleepGoal]);
 
-    const getSleepLogsPastWeek = async () => {
+    const getSleepLogsPastWeek = useCallback(async () => {
         const lastWeek = Date.now() - 7 * 24 * 60 * 60 * 1000;
-        const weekSleepLogs = (await getSleepLogsByDateRange(db, lastWeek, Date.now()) as SleepLogType[]);
-        return weekSleepLogs; 
-    }
+        return await getSleepLogsByDateRange(db, lastWeek, Date.now()) as SleepLogType[];
+    }, [db]);
 
-    const countSleepGoalsMetInWeek = async () => {
+    const countSleepGoalsMetInWeek = useCallback(async () => {
         const weekSleepLogs = await getSleepLogsPastWeek();
-        var count = 0;
-        for (var i = 0; i < weekSleepLogs.length; i++){
-            if (sleepGoalMet(weekSleepLogs[i].sleepTime, weekSleepLogs[i].wakeTime)){
+        let count = 0;
+        for (let i = 0; i < weekSleepLogs.length; i++) {
+            if (sleepGoalMet(weekSleepLogs[i].sleepTime, weekSleepLogs[i].wakeTime)) {
                 count++;
             }
         }
         setGoalsMetWeek(count);
-    }
+    }, [getSleepLogsPastWeek, sleepGoalMet]);
 
     useEffect(() => {
         const initAndLoadData = async () => {
@@ -196,16 +195,20 @@ export default function SleepDisplay(){
                 await loadSleepLogs();
             }
             catch (err){
+<<<<<<< HEAD:components/sleepDisplay.tsx
                 Alert.alert("Error", "An error occurred while attempting to load the sleep logs");
+=======
+                Alert.alert(err + "Error")
+>>>>>>> dffb7411bd961c38af25a51f0cc5a85fe8d1b254:components/SleepDisplay.tsx
             }
         }
 
         initAndLoadData();
         countSleepGoalsMetInWeek();
-    }, [db, countSleepGoalsMetInWeek]);
+    }, [db, loadSleepLogs, countSleepGoalsMetInWeek]);
 
     return(
-        <ScrollView style={styles.container}>
+        <View style={styles.container}>
             <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>Sleep Goal</Text>
@@ -262,12 +265,12 @@ export default function SleepDisplay(){
                     )} 
                 </View>
             </View>
-            <View style={styles.section}>
+
+            <ScrollView style={styles.section} persistentScrollbar>
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>Sleep History</Text>
                     
                 </View>
-                <AddButton label="+ New Sleep Log" route="/sleep/createSleepLog"></AddButton>
                 {
                     sleepLogs.length === 0 ? (
                         <Text style={styles.emptyText}>No sleep history found.</Text>
@@ -347,16 +350,26 @@ export default function SleepDisplay(){
                         ))
                     )
                 }
-            </View>
-        </ScrollView>
+            </ScrollView>
+
+            <AddButton label="+ New Sleep Log" route="/sleep/createSleepLog"></AddButton>
+        </View>
         
     ) ;
 }
 
 const styles = StyleSheet.create({
     container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 16,
+        shadowColor: '#000',
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 2,
     },
     section: {
         backgroundColor: '#FFFFFF',

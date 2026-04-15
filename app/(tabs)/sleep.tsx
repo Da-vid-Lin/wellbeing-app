@@ -1,5 +1,5 @@
-import SleepDisplay from '@/components/sleepDisplay';
-import { Text, View, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import SleepDisplay from '../../components/SleepDisplay';
 
 export default function SleepScreen() {
     return (

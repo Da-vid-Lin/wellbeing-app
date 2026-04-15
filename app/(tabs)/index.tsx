@@ -1,47 +1,60 @@
-import { ScrollView, StyleSheet, Text } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import MoodComponent from "../../components/moodlog/MoodComponent";
+import { StyleSheet, Text, View } from "react-native";
+import AddButton from '../../components/AddButton';
+import MoodComponent from "../../components/moodlog/HomeMoodComponent";
 
 export default function Index() {
-  return (
-    <SafeAreaView style={styles.container} edges={['right', 'bottom', 'left']}>
+  	return (
+    	<View style={styles.container}>
       
-      <ScrollView style={styles.bodyContainer}>
-        <WelcomeMessage/>
-        <MoodComponent/>
+      		<View style={styles.section}>
+				<View style={styles.content}>
+					<WelcomeMessage/>
+					<MoodComponent/>
+				</View>
 
-      </ScrollView>
-    </SafeAreaView>
+       			<AddButton label="+ View Advice" route="../home/viewAdvice" />
+      		</View>
+    	</View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    flexDirection: "column",
-    justifyContent: "flex-start",
-    backgroundColor: '#f8fbff',
-    gap: 0,
-    padding:0,
-  },
+ 	container: {
+    	flex: 1,
+    	backgroundColor: '#F0F4F8',
+    	paddingHorizontal: 16,
+    	paddingTop: 16,
+  	},
 
-  bodyContainer: {
-    fontSize: 14,
-    flex:1,
-  },
+  	section: {
+    	flex: 1,
+    	backgroundColor: '#FFFFFF',
+    	borderRadius: 12,
+    	padding: 12,
+    	marginBottom: 16,
+    	shadowColor: '#000',
+    	shadowOpacity: 0.06,
+    	shadowRadius: 6,
+    	shadowOffset: { width: 0, height: 2 },
+    	elevation: 2,
+  	},
 
-  welcomeMessage: {
-    color:'#000000',
-    fontSize: 25,
-    marginLeft: 10,
-    marginTop: 35,
-    marginBottom: 0
-  },
+	content: {
+		flex: 1,
+	},
+
+  	welcomeMessage: {
+    	color:'#000000',
+    	fontSize: 25,
+    	marginLeft: 10,
+    	marginTop: 35,
+    	marginBottom: 0
+  	},
 });
 
 function WelcomeMessage(){
-    var currentHour = new Date().getHours();
-    var timeMessage = "morning";
+    let currentHour = new Date().getHours();
+    let timeMessage = "morning";
     if (currentHour > 18){
         timeMessage="evening";
     }

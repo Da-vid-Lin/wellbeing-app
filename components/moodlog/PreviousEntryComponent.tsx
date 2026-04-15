@@ -1,12 +1,15 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, TextInput, TouchableOpacity,} from 'react-native';
-import { getLevelData, initializeLevel, setLevel, setXp, } from '../../services/LevelService';
-import { createMoodLog, getAllMoodLogs, getMoodIDByNameCreateOtherwise, getAllMoods, } from '../../services/MoodService';
-import { createTask, deleteTask, getAllTasks, markTask, updateTask, } from '../../services/TaskService';
+import React, { useCallback, useState } from 'react';
+import { Alert, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { initializeLevel } from '../../services/LevelService';
+import { deleteMoodLog, getAllMoodLogs, getAllMoods } from '../../services/MoodService';
+import AddButton from '../AddButton';
+import HomeMoodButton from "../HomeMoodButton";
 
+
+// displays previous entries
 export default function PreviousEntryComponent(){
     type MoodLogType = {
     id: number;
@@ -20,199 +23,219 @@ export default function PreviousEntryComponent(){
         name: string;
         createdAt: number;
     };  
+    
+
+    // db
     const [moodLogs, setMoodLogs] = useState<MoodLogType[]>([]);
     const [moods, setMoods] = useState<MoodType[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [delMood, setDelMood] = useState<MoodType | null>(null);
+    const [moodInput, setMoodInput] = useState('');
+    const [visibility, setVisible] = useState(false);
+
+    // sets whether delete pop up is visible or not
+    const ToggleVisible = () =>{
+        setVisible(visibility=>!visibility);
+        Alert.alert("hi");
+    }
     
 
     const db = useSQLiteContext();
 
-    const loadAllData = async () => {
-        const allMoods = (await getAllMoods(db)) as MoodType[];
-        const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
-    
-        setMoods(allMoods);
-        setMoodLogs(allMoodLogs);
+    // refreshes and loads data from the db
+    async function loadAllData() {
+    const allMoods = (await getAllMoods(db)) as MoodType[];
+    const allMoodLogs = (await getAllMoodLogs(db)) as MoodLogType[];
+
+    setMoods(allMoods);
+    setMoodLogs(allMoodLogs);
     };
 
-    useEffect(() => {
-        const initAndLoadData = async () => {
-        try {
-            await initializeLevel(db);
-            await loadAllData();
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error occurred');
-        } finally {
-            setLoading(false);
-        }
+    useFocusEffect(
+      useCallback(() => {
+        // called here to ensure its up to date
+        loadAllData();
+
+        async function initAndLoadData() {
+          try {
+              await initializeLevel(db);
+              await loadAllData();
+          } catch (err) {
+              setError(err instanceof Error ? err.message : 'Unknown error occurred');
+          } finally {
+              setLoading(false);
+          }
         };
 
         initAndLoadData();
-    }, [db]);
+      }, [db])
+    );
+    
+
+    // deleting a mood entry from the db
+    const handleDeleteMoodLog = async () => {
+    try {
+        if (!delMood){}
+        else{
+            await deleteMoodLog(db,delMood.id);
+            await loadAllData();
+            setMoodInput('');
+            setError(null);
+        }
+    } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to add mood');
+    }
+    }
     
     return(
-        <SafeAreaView style={moodStyle.Container}>
-            <View  style={moodStyle.entriesContainer} >
-                <View style={styles.section}>
-                    <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
-                    <ScrollView persistentScrollbar style={moodStyle.entryContainer} >
-                      {moodLogs.length === 0 ? (
-                      <Text style={styles.emptyText}>No mood logs found</Text>
-                          ) : (
-                          moodLogs.map((log) => (
-                              <View key={log.id} style={styles.card}>
-                                  <Text style={styles.label}>{log.name}</Text>
-                                  <Text style={styles.secondaryText}>
-                                      Logged: {new Date(log.createdAt).toLocaleString()}
-                                  </Text>
-                              </View>
-                          ))
-                      )}
-                    </ScrollView> 
-                </View>
-            </View>
-        </SafeAreaView>
+        <View style={styles.section}>
+            <Text style={styles.subtitle}>Mood Logs ({moodLogs.length})</Text>
+            
+            {/* list of previous mood entries */}
+            <ScrollView persistentScrollbar >
+                {moodLogs.length === 0 ? (
+                    <View>
+                        <Text style={styles.emptyText}>No mood logs found</Text>
+                    </View>
+                        ) : (
+                            // get data for each entry
+                            moodLogs.map((log) => (
+                            <View key={log.id}>
+
+                                {/* if pressed, can be deleted */}
+                                <TouchableOpacity  style={styles.row} onPress={() => {setDelMood(log); setVisible(true)}}>
+                                    <HomeMoodButton mood={log.name} width={320} 
+                                    date={"Logged: "+new Date(log.createdAt).toLocaleString()}/>
+                                </TouchableOpacity>
+
+                                {/* pop up to delete entry */}
+                                <Modal visible={visibility} transparent={true} animationType={"fade"} onRequestClose={() => setVisible(false)}>
+                                    <View style={styles.popUpContainer}>
+                                        <View style={styles.popUpContentsContainer}>
+                                            {/* information about the mood entry */}
+                                            <Text style={{fontSize: 20,fontWeight: '700', paddingBottom: '5%'}}>Delete following entry?</Text>
+
+                                            {/* ensuring delMood isnt null */}
+                                            {delMood ? (
+                                            <View style={{alignItems:"start"}}>
+                                                <Text style={{fontSize:17, fontWeight: '500'}}>mood: {delMood.name}</Text>
+                                                <Text style={{color:'#4a4a4a'}}>created at: {new Date(delMood.createdAt).toLocaleString()}</Text>
+                                            </View>
+                                            ) :<Text>Error</Text>}
+
+                                            {/* buttons */}
+                                            <View style={styles.buttonContainer}>  
+
+                                                {/* close button */}
+                                                <TouchableOpacity  onPress={() => setVisible(false)}
+                                                style={styles.cancelButton}>
+                                                    <FontAwesome6 name={"x"} size={20} color={'#ffffff'}></FontAwesome6> 
+                                                    <Text style={{color: '#ffffff',fontSize:16,fontWeight: '700',}}>Close</Text>
+                                                </TouchableOpacity>
+
+                                                {/* Delete button */}
+                                                <TouchableOpacity onPress={ async () => {await handleDeleteMoodLog(); setVisible(false)}} 
+                                                style={styles.deleteButton}>
+                                                    <FontAwesome6 name={"trash-can"} size={20} color={'#843937'}></FontAwesome6> 
+                                                    <Text style={{fontWeight: '600'}}>Delete</Text>
+                                                </TouchableOpacity>
+                                                
+                                            </View>
+                                        </View>
+                                    </View>
+                                </Modal>
+                            </View>
+                        ))
+                )}
+
+            </ScrollView> 
+            
+            <AddButton label="+ New Mood Log" route="/moods/createMood"/>
+        </View>
     )
 }
 
-const moodStyle = StyleSheet.create({
-    Container: {
-        paddingLeft: 30,
-        rowGap: 10,
+const styles = StyleSheet.create({
+    section: {
         flex: 1,
-        minHeight: 600,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 16,
+        shadowColor: '#000',
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 2,
     },
-    entriesHeading: {
-        flex: 1,
-        flexDirection: 'row',
-        padding: 20,
-        paddingLeft: 0,
-        columnGap: 100,
-    },
-    imgStyle: {
-        width: 50,
-        height: 50,
+    
+    container: {
+        height:'100%',
     },
 
-    entryContainer: {
-        width: 350,
-        height: 540
+    popUpContainer: {
+        flex: 0, 
+        justifyContent:"center", 
+        alignItems:"center", 
+        borderRadius: 10, 
+        gap: '5%'
+    },
+
+    popUpContentsContainer: { 
+        flex: 0, 
+        width:"80%", 
+        height:"50%", 
+        backgroundColor: "#ededed", 
+        borderRadius: 10,
+        justifyContent:"center", 
+        alignItems:"center"
+    },
+
+    deleteButton: {
+        backgroundColor: '#ff7873',
+        borderRadius: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        alignItems: 'center',
+        marginTop: 8
+    },
+    
+    cancelButton: {
+        backgroundColor: '#1B5E8B',
+        borderRadius: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 8,
+    },
+
+    buttonContainer: {
+        flex: 0, 
+        flexDirection:"row", 
+        gap: '3%', 
+        paddingTop: '5%'
+    },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-around',
+        paddingVertical: 5,
     },
     addEntryText: {
         fontSize: 25,
     },
 
-    entriesContainer: {
-        marginTop: 10,
-        flex: 0,
-        height: 100,
-        width: 350,
-
-    },
-
-    entry :{
-        width: 337,
-        height: 100,
-
-    }
-})
-
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-    backgroundColor: '#f5f5f5',
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  section: {
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 16,
-  },
   subtitle: {
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 12,
-  },
-  label: {
-    fontSize: 16,
-    color: '#080808',
-    fontWeight: '600',
-  },
-  value: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  secondaryText: {
-    fontSize: 12,
-    marginTop: 4,
-    opacity: 0.6,
   },
   emptyText: {
     fontSize: 14,
     fontStyle: 'italic',
     opacity: 0.6,
   },
-  errorText: {
-    fontSize: 14,
-    marginBottom: 12,
-    fontWeight: '600',
-    color: '#b00020',
-  },
-  card: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 8,
-    marginBottom: 8,
-    borderLeftWidth: 4,
-    borderLeftColor: '#69BCFF',
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  buttonGroup: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 12,
-    flexWrap: 'wrap',
-  },
-  button: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 6,
-    alignItems: 'center',
-    minWidth: 90,
-  },
-  buttonPrimary: {
-    backgroundColor: '#000',
-  },
-  buttonSecondary: {
-    backgroundColor: '#333',
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  input: {
-    backgroundColor: '#fff',
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    borderWidth: 1,
-    borderColor: '#ddd',
-  },
-});
+})
+
