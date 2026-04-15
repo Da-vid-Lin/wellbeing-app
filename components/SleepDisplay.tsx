@@ -356,7 +356,7 @@ export default function SleepDisplay(){
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
+        flex:1,
         backgroundColor: '#FFFFFF',
         borderRadius: 12,
         padding: 12,
@@ -456,7 +456,6 @@ const styles = StyleSheet.create({
         textAlign:'center',
     },
     input: {
-        flex: 1,
         backgroundColor: '#FFFFFF',
         borderRadius: 10,
         paddingHorizontal: 14,
@@ -478,12 +477,12 @@ const styles = StyleSheet.create({
         opacity: 0.7,
     },
     btn: {
-        flex:1,
         backgroundColor: '#1B5E8B',
         borderRadius: 10,
         padding: 12,
         alignItems: 'center',
         marginTop: 8,
+        flexGrow:1,
     },
     btnText: {
         color: '#FFFFFF',
@@ -493,6 +492,8 @@ const styles = StyleSheet.create({
     btnRow:{
         flexDirection: 'row',
         gap: 12,
+        alignItems:'center',
+        alignContent:'center',
     },
     // Time picker button
     timePicker: {

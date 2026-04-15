@@ -131,9 +131,12 @@ const styles = StyleSheet.create({
     	color:'#000000',
         fontWeight: '700',
     	fontSize: 25,
+<<<<<<< HEAD
     	marginLeft: 10,
     	marginTop: 15,
     	marginBottom: 0
+=======
+>>>>>>> 433b87a6684dae84bccdd4733456a5f29e89e782
   	},
 
     linkButton: {
@@ -189,6 +192,6 @@ function WelcomeMessage(){
         timeMessage = "afternoon";
     }
     return(
-        <Text style={styles.welcomeMessage}>Good {timeMessage}, name!</Text>
+        <Text style={styles.welcomeMessage}>Good {timeMessage}!</Text>
     )
 }
