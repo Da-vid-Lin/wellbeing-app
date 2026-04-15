@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
         flex: 0, 
         width:"80%", 
         height:"50%", 
-        backgroundColor: "#ededed", 
+        backgroundColor: "#ffffff", 
         borderRadius: 10,
         justifyContent:"center", 
         alignItems:"center"
