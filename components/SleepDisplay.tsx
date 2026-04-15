@@ -224,7 +224,7 @@ export default function SleepDisplay(){
                     ):(
                         <>
                         <View >
-                            <Text style={styles.cardTitle}>Aim to sleep <Text style={styles.cardEmphasis}>{hoursSleepGoal} hours</Text>!</Text>
+                            <Text style={styles.cardHeading}>Aim to sleep <Text style={styles.cardEmphasis}>{hoursSleepGoal} hours</Text>!</Text>
                         </View>
                         <View>
                             {(goalsMetWeek > 0) ? (
@@ -262,7 +262,7 @@ export default function SleepDisplay(){
                 </View>
             </View>
 
-            <ScrollView style={styles.section} persistentScrollbar>
+            <ScrollView style={styles.section} persistentScrollbar contentContainerStyle={{paddingBottom:10}}>
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>Sleep History</Text>
                     
@@ -357,15 +357,7 @@ export default function SleepDisplay(){
 const styles = StyleSheet.create({
     container: {
         flex:1,
-        backgroundColor: '#FFFFFF',
-        borderRadius: 12,
-        padding: 12,
         marginBottom: 16,
-        shadowColor: '#000',
-        shadowOpacity: 0.06,
-        shadowRadius: 6,
-        shadowOffset: { width: 0, height: 2 },
-        elevation: 2,
     },
     section: {
         backgroundColor: '#FFFFFF',
@@ -391,7 +383,8 @@ const styles = StyleSheet.create({
     },
     card: {
         backgroundColor: '#fff',
-        padding: 16,
+        padding: 10,
+        paddingVertical:5,
         borderRadius: 8,
         marginVertical: 8,
         borderLeftWidth: 4,
@@ -408,20 +401,25 @@ const styles = StyleSheet.create({
         textAlign:'center',
         fontWeight:'600',
     },
-    cardTitle:{
+    cardHeading:{
         fontWeight:'600',
-        fontSize: 18,
+        fontSize: 20,
         color: '#1A2B3C',
         textAlign:'center',
     },
+    cardTitle:{
+        fontWeight:'600',
+        fontSize: 15,
+        color: '#1A2B3C',
+    },
     cardBody:{
         fontWeight:'500',
-        fontSize: 15,
+        fontSize: 14,
         color: '#1A2B3C',
         textAlign:'center',
     },
     cardSmall:{
-        fontSize: 14,
+        fontSize: 12,
         fontStyle: 'italic',
         fontWeight:'500',
         opacity: 0.5,
@@ -436,7 +434,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-around',
-        paddingVertical: 10,
         paddingHorizontal: 10,
         borderBottomWidth: 1,
         borderBottomColor: '#E8EEF3',
@@ -448,12 +445,11 @@ const styles = StyleSheet.create({
     },
     // Labels and inputs
     label: {
-        fontSize: 18,
-        fontWeight: '700',
+        fontSize: 14,
+        fontWeight: '600',
         color: '#1A2B3C',
         marginBottom: 6,
         marginTop: 12,
-        textAlign:'center',
     },
     input: {
         backgroundColor: '#FFFFFF',

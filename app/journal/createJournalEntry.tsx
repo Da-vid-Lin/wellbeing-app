@@ -1,5 +1,5 @@
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { useRouter } from 'expo-router';
+import { useRouter, Stack } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from "react";
 import { createJournal } from "@/services/JournalService";
@@ -36,6 +36,8 @@ export default function CreateJournalEntry() {
     };
 
     return (
+        <>
+        <Stack.Screen options={{title:"Create Journal Entry"}}/>
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <Text style={styles.title}>Create Journal Entry</Text>
 
@@ -67,6 +69,7 @@ export default function CreateJournalEntry() {
                 </View>
             </View>
         </ScrollView>
+        </>
     );
 }
 

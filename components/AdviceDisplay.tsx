@@ -60,7 +60,7 @@ export default function AdviceDisplay() {
 
     return (
         <>
-        <Stack.Screen options={{ title: 'Advice Finder' }} />
+        <Stack.Screen options={{ title: 'Advice' }} />
         <View style={styles.container}>
             <TextInput
                 style={styles.searchBar}
@@ -90,7 +90,7 @@ export default function AdviceDisplay() {
                     </Pressable>
                 ))}
             </ScrollView>
-            <ScrollView>
+            <ScrollView style={styles.section}>
                 {filtered.map((item, index) => (
                     <Pressable
                         key={index}
@@ -117,18 +117,28 @@ export default function AdviceDisplay() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingHorizontal: 16,
-        paddingTop: 16,
+    	backgroundColor: '#F0F4F8',
     },
     searchBar: {
         borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 8,
+        borderColor: '#c7c2b8',
+        backgroundColor: '#ffffff',
+        borderRadius: 10,
         paddingHorizontal: 12,
-        paddingVertical: 8,
+        paddingVertical: 10,
         marginBottom: 10,
-        fontSize: 14,
     },
+    section: {
+    	backgroundColor: '#FFFFFF',
+    	borderRadius: 12,
+    	padding: 12,
+    	marginBottom: 60,
+    	shadowColor: '#000',
+    	shadowOpacity: 0.06,
+    	shadowRadius: 6,
+    	shadowOffset: { width: 0, height: 2 },
+    	elevation: 2,
+  	},
     tagRow: {
         height: 56,
         marginBottom: 12,
@@ -144,13 +154,10 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         paddingVertical: 5, 
         borderRadius: 20,
-        borderWidth: 1,
-        borderColor: '#ccc',
-        backgroundColor: '#fff',
+        backgroundColor: '#1B5E8B',
     },
     tagActive: {
-        backgroundColor: '#333',
-        borderColor: '#333',
+        backgroundColor: '#3f9ea8',
     },
     tagText: {
         color: '#555',

@@ -129,13 +129,14 @@ export default function TasksScreen() {
             {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
 
             <View style={styles.card}>
-                <Text style={styles.cardTitle}>Create Task</Text>
+                <Text style={styles.label}>Name</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Task name"
                     value={taskName}
                     onChangeText={setTaskName}
                 />
+                <Text style={styles.label}>Description</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Description"
@@ -159,7 +160,7 @@ export default function TasksScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#f4f1ea',
+        backgroundColor: '#F0F4F8',
     },
     content: {
         padding: 16,
@@ -169,41 +170,31 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         padding: 24,
-        backgroundColor: '#f4f1ea',
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: '700',
-        color: '#1f2937',
-        marginBottom: 4,
-    },
-    subtitle: {
-        fontSize: 15,
-        color: '#4b5563',
-        marginBottom: 16,
     },
     card: {
-        backgroundColor: '#fffdf8',
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: '#ddd6c7',
-        marginBottom: 16,
     },
     cardTitle: {
-        fontSize: 18,
+        fontSize: 24,
         fontWeight: '700',
-        color: '#1f2937',
+        color: '#1B5E8B',
         marginBottom: 12,
     },
+    label: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#1A2B3C',
+        marginBottom: 6,
+        marginTop: 12,
+    },
     input: {
-        borderWidth: 1,
-        borderColor: '#c7c2b8',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#FFFFFF',
         borderRadius: 10,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
-        marginBottom: 10,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
+        fontSize: 15,
+        color: '#1A2B3C',
+        borderWidth: 1,
+        borderColor: '#D0DDE8',
     },
     button: {
         paddingVertical: 12,
@@ -211,21 +202,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginVertical:5,
     },
-    smallButton: {
-        paddingVertical: 10,
-        paddingHorizontal: 14,
-        borderRadius: 10,
-        alignItems: 'center',
-        marginRight: 10,
-    },
     primaryButton: {
-        backgroundColor: '#1f6f78',
-    },
-    secondaryButton: {
-        backgroundColor: '#355070',
-    },
-    dangerButton: {
-        backgroundColor: '#a63d40',
+        backgroundColor: '#1B5E8B',
     },
     buttonText: {
         color: '#ffffff',
@@ -240,33 +218,8 @@ const styles = StyleSheet.create({
         color: '#6b7280',
         fontSize: 13,
     },
-    lookupBox: {
-        marginTop: 12,
-        padding: 12,
-        borderRadius: 10,
-        backgroundColor: '#f7f4ed',
-    },
-    lookupTitle: {
-        fontWeight: '700',
-        marginBottom: 6,
-        color: '#1f2937',
-    },
-    taskRow: {
-        borderTopWidth: 1,
-        borderTopColor: '#ece7db',
-        paddingTop: 12,
-        marginTop: 12,
-    },
-    taskTextBlock: {
-        marginBottom: 12,
-    },
-    taskName: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: '#111827',
-        marginBottom: 4,
-    },
     rowButtons: {
         flexDirection: 'column',
+        marginVertical:10,
     },
 });

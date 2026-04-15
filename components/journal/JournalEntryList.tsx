@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     sectionTitle: {
-        fontSize: 18,
+        fontSize: 21,
         fontWeight: '700',
         color: '#1B5E8B',
         flex: 1,

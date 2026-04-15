@@ -115,91 +115,100 @@ export default function TasksScreen() {
     };
 
     return (
-    <View style={styles.section}>
-
-        {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
-
-        <View style={styles.card}>
-            <Text style={styles.cardTitle}>Search Tasks</Text>
-            <TextInput
-                style={styles.input}
-                placeholder="Search tasks"
-                value={searchText}
-                onChangeText={handleSearchTask}
-            />
-            <View style={styles.rowButtons}>
-                {(['all', 'completed', 'incompleted'] as const).map((filter) => (
-                    <Pressable
-                        key={filter}
-                        style={({ pressed }) => [
-                            styles.smallButton,
-                            statusFilter === filter ? styles.primaryButton : styles.secondaryButton,
-                            pressed && styles.pressedButton,
-                        ]}
-                        onPress={() => handleStatusFilterChange(filter)}>
-                        <Text style={styles.buttonText}>
-                            {filter === 'all' ? 'All' : filter === 'completed' ? 'Completed' : 'Incomplete'}
-                        </Text>
-                    </Pressable>
-                ))}
+        <>
+        <View style={styles.container}>
+            <View style={styles.section}>
+                {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
+                <Text style={styles.cardTitle}>Search Tasks</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Search tasks"
+                    value={searchText}
+                    onChangeText={handleSearchTask}
+                />
+                <View style={styles.rowButtons}>
+                    {(['all', 'completed', 'incompleted'] as const).map((filter) => (
+                        <Pressable
+                            key={filter}
+                            style={({ pressed }) => [
+                                styles.smallButton,
+                                statusFilter === filter ? styles.primaryButton : styles.secondaryButton,
+                                pressed && styles.pressed,
+                            ]}
+                            onPress={() => handleStatusFilterChange(filter)}>
+                            <Text style={styles.buttonText}>
+                                {filter === 'all' ? 'All' : filter === 'completed' ? 'Completed' : 'Incomplete'}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </View>
             </View>
-        </View>
-
-        <ScrollView style={styles.card} persistentScrollbar>
-            <Text style={styles.cardTitle}>All Tasks ({tasks.length})</Text>
-            {tasks.length === 0 ? (
-                <Text style={styles.helperText}>No tasks yet.</Text>
-            ) : (
-                tasks.map((task) => (
-                    <View key={task.id} style={styles.taskRow}>
-                        <View style={styles.taskTextBlock}>
-                            <Text style={styles.taskName}>{task.name}</Text>
-                            <Text style={styles.helperText}>
-                                {task.description || 'No description'}
-                            </Text>
-                            <Text style={styles.helperText}>
-                                Completed: {task.completionDate ? new Date(task.completionDate).toLocaleString() : 'Incomplete'}
-                            </Text>
-                            <Text style={styles.helperText}>
-                                Created: {new Date(task.createdAt).toLocaleString()}
-                            </Text>
-                        </View>
-                        <View style={styles.rowButtons}>
-                            <Pressable
-                                style={({ pressed }) => [
-                                    styles.smallButton,
-                                    styles.secondaryButton,
-                                    pressed && styles.pressedButton,
-                                ]}
-                                onPress={() => handleToggleMarked(task)}>
-                                <Text style={styles.buttonText}>
-                                    {task.marked ? '☑' : '☐'}
+            <ScrollView persistentScrollbar style={styles.section} contentContainerStyle={{paddingBottom:20}}>
+                <Text style={styles.cardTitle}>All Tasks ({tasks.length})</Text>
+                {tasks.length === 0 ? (
+                    <Text style={styles.helperText}>No tasks yet.</Text>
+                ) : (
+                    tasks.map((task) => (
+                        <View key={task.id} style={styles.taskRow}>
+                            <View style={styles.taskTextBlock}>
+                                <Text style={styles.taskName}>{task.name}</Text>
+                                <Text style={styles.helperText}>
+                                    {task.description || 'No description'}
                                 </Text>
-                            </Pressable>
-                            <Pressable
-                                style={({ pressed }) => [
-                                    styles.smallButton,
-                                    styles.secondaryButton,
-                                    pressed && styles.pressedButton,
-                                ]}
-                                onPress={() => handleEditTask(task)}>
-                                <Text style={styles.buttonText}>Edit</Text>
-                            </Pressable>
+                                <Text style={styles.helperText}>
+                                    Completed: {task.completionDate ? new Date(task.completionDate).toLocaleString() : 'Incomplete'}
+                                </Text>
+                                <Text style={styles.helperText}>
+                                    Created: {new Date(task.createdAt).toLocaleString()}
+                                </Text>
+                            </View>
+                            <View style={styles.rowButtons}>
+                                <Pressable
+                                    style={({ pressed }) => [
+                                        styles.smallButton,
+                                        styles.secondaryButton,
+                                        styles.checkButton,
+                                        pressed && styles.pressed,
+                                        Boolean(task.marked) && styles.completeBtnDone
+                                    ]}
+                                    onPress={() => handleToggleMarked(task)}>
+                                    <Text style={styles.buttonText}>
+                                        {task.marked ? '☑' : '☐'}
+                                    </Text>
+                                </Pressable>
+                                <Pressable
+                                    style={({ pressed }) => [
+                                        styles.smallButton,
+                                        styles.secondaryButton,
+                                        styles.editButton,
+                                        pressed && styles.pressed,
+                                    ]}
+                                    onPress={() => handleEditTask(task)}>
+                                    <Text style={styles.buttonText}>Edit</Text>
+                                </Pressable>
+                            </View>
                         </View>
-                    </View>
-                ))
-            )}
-        </ScrollView>
+                    ))
+                )}
+            </ScrollView>
 
-        <AddButton label="+ New Task" route="/tasks/createTasks" />
-    </View>
+                <AddButton label="+ New Task" route="/tasks/createTasks" />
+
+        </View>
+        
+        
+        </>
+    
 );
 }
 
 
 const styles = StyleSheet.create({
+    container:{
+        flex:1,
+        marginBottom: 16,
+    },
     section: {
-        flex: 1,
         backgroundColor: '#FFFFFF',
         borderRadius: 12,
         padding: 12,
@@ -210,48 +219,10 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 2 },
         elevation: 2,
     },
-    content: {
-        padding: 16,
-    },
-    centerContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 24,
-        backgroundColor: '#f4f1ea',
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: '700',
-        color: '#1f2937',
-        marginBottom: 4,
-    },
-    subtitle: {
-        fontSize: 15,
-        color: '#4b5563',
-        marginBottom: 16,
-    },
-    card: {
-        backgroundColor: '#fffdf8',
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: '#ddd6c7',
-        marginBottom: 16,
-    },
-    card1: {
-        flex: 1,
-        backgroundColor: '#fffdf8',
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: '#ddd6c7',
-        marginBottom: 16,
-    },
     cardTitle: {
-        fontSize: 18,
+        fontSize: 21,
         fontWeight: '700',
-        color: '#1f2937',
+        color: '#1B5E8B',
         marginBottom: 12,
     },
     input: {
@@ -263,33 +234,29 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         marginBottom: 10,
     },
-    button: {
-        paddingVertical: 12,
-        borderRadius: 10,
-        alignItems: 'center',
-    },
     smallButton: {
         paddingVertical: 10,
         paddingHorizontal: 14,
         borderRadius: 10,
         alignItems: 'center',
-        marginRight: 10,
+        flexGrow:1,
+    },
+    checkButton:{
+        flexGrow:0,
+    },
+    editButton:{
+        flexGrow:1,
     },
     primaryButton: {
-        backgroundColor: '#1f6f78',
+        backgroundColor: '#3f9ea8',
     },
     secondaryButton: {
-        backgroundColor: '#355070',
-    },
-    dangerButton: {
-        backgroundColor: '#a63d40',
-    },
-    addButton: {
-        backgroundColor: '#0fb40f',
+        backgroundColor: '#1B5E8B',
     },
     buttonText: {
         color: '#ffffff',
         fontWeight: '700',
+        fontSize: 15,
     },
     errorText: {
         color: '#a63d40',
@@ -299,17 +266,6 @@ const styles = StyleSheet.create({
     helperText: {
         color: '#6b7280',
         fontSize: 13,
-    },
-    lookupBox: {
-        marginTop: 12,
-        padding: 12,
-        borderRadius: 10,
-        backgroundColor: '#f7f4ed',
-    },
-    lookupTitle: {
-        fontWeight: '700',
-        marginBottom: 6,
-        color: '#1f2937',
     },
     taskRow: {
         borderTopWidth: 1,
@@ -328,11 +284,13 @@ const styles = StyleSheet.create({
     },
     rowButtons: {
         flexDirection: 'row',
+        gap:5,
+        alignItems:'center'
     },
     pressed: {
         opacity: 0.7,
     },
-    scrollArea: {
-        flex: 1,
+    completeBtnDone: {
+        backgroundColor: '#2E7D32',
     },
 });

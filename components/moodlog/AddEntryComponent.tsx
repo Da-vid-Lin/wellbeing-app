@@ -99,7 +99,7 @@ export default function AddEntryComponent({selectMood}:{selectMood: MoodType | n
         <TouchableOpacity
               style={styles.addBtn}
                 onPress={async () => {await handleAddMoodLog(); }}>
-                <Text style={styles.addBtnText}>Log Mood</Text>
+                <Text style={styles.addBtnText}>+ Log Mood</Text>
           </TouchableOpacity>
       </View>
 

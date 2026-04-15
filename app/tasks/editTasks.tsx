@@ -151,7 +151,6 @@ export default function EditTaskScreen() {
         <>
         <Stack.Screen options={{title:"Edit Task"}}/>
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-            <Text style={styles.title}>Edit Task</Text>
 
             {/* Name Section */}
             <Text style={styles.label}>Name</Text>
@@ -194,14 +193,15 @@ export default function EditTaskScreen() {
                 multiline
             /> */}
 
-            {/* Cancel Button */}
-            <Pressable style={({ pressed }) => [styles.exitBtn, pressed && styles.pressed]} onPress={handleCancel}>
-                <Text style={styles.exitBtnText}>Cancel Changes</Text>
-            </Pressable>
 
             {/* Submit Button */}
             <Pressable style={({ pressed }) => [styles.saveBtn, pressed && styles.pressed]} onPress={handleSave}>
                 <Text style={styles.saveBtnText}>Save Changes</Text>
+            </Pressable>
+
+            {/* Cancel Button */}
+            <Pressable style={({ pressed }) => [styles.exitBtn, pressed && styles.pressed]} onPress={handleCancel}>
+                <Text style={styles.exitBtnText}>Cancel Changes</Text>
             </Pressable>
 
             {/* Delete Button */}
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         paddingVertical: 14,
         alignItems: 'center',
-        marginTop: 28,
+        marginTop: 20,
     },
     saveBtnText: {
         color: '#FFFFFF',
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         paddingVertical: 14,
         alignItems: 'center',
-        marginTop: 28,
+        marginTop: 12,
     }, 
     exitBtnText: {
         color: '#FFFFFF',

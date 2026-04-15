@@ -67,11 +67,11 @@ export default function Index() {
             </View>
 
             <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Advices</Text>
+                <Text style={styles.sectionTitle}>Advice</Text>
                 <Text style={styles.sectionDescription}>
                     Get the latest health advice from experts and trusted sources.
                 </Text>
-                <AddButton label="🔍 Get advices" route="../home/viewAdvice" />
+                <AddButton label="Get advice" route="../home/viewAdvice" />
             </View>
     	</ScrollView>
   );
@@ -82,9 +82,7 @@ const styles = StyleSheet.create({
     	backgroundColor: '#F0F4F8',
   	},
     contentContainer: {
-        paddingHorizontal: 16,
-        paddingTop: 16,
-        paddingBottom: 24,
+        padding: 16,
     },
 
   	section: {
@@ -108,21 +106,19 @@ const styles = StyleSheet.create({
     },
 
     sectionTitle: {
-        color: '#111827',
-        fontSize: 20,
+        color: '#1B5E8B',
+        fontSize: 21,
         fontWeight: '700',
-        marginBottom: 8,
     },
 
     sectionDescription: {
         color: '#6B7280',
         fontSize: 14,
         lineHeight: 20,
-        marginBottom: 8,
     },
 
   	welcomeMessage: {
-    	color:'#000000',
+    	color:'#1B5E8B',
         fontWeight: '700',
     	fontSize: 25,
   	},
