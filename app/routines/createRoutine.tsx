@@ -110,7 +110,6 @@ export default function CreateRoutineScreen() {
         <>
         <Stack.Screen options={{ title: 'Create Routine' }} />
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-            <Text style={styles.title}>Create Routine</Text>
 
             {/* Name Section */}
             <Text style={styles.label}>Name</Text>

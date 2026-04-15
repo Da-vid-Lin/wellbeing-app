@@ -165,7 +165,7 @@ export default function MoodOptions({ horizontal, selectMood}: moodProps){
                           <TouchableOpacity
                             style={styles.addBtn}
                             onPress={handleAddMood}>
-                            <Text style={styles.addBtnText}>Add Custom Mood</Text>
+                            <Text style={styles.addBtnText}>+ Add Custom Mood</Text>
                           </TouchableOpacity>
                         </View>
                 

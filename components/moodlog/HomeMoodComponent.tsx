@@ -44,12 +44,11 @@ const moodStyle = StyleSheet.create({
     },
 
     moodHeading: {
-        color:'#000000',
-        fontWeight:'semibold',
+        fontStyle: 'italic',
+        opacity: 0.6,
         fontSize: 17,
         marginTop: 10,
         marginBottom: 10,
-        marginLeft: 13,
     }
 })
 

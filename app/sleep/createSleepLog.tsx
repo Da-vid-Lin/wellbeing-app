@@ -154,12 +154,11 @@ const styles = StyleSheet.create({
 
     // Labels and inputs
     label: {
-        fontSize: 18,
-        fontWeight: '700',
+        fontSize: 14,
+        fontWeight: '600',
         color: '#1A2B3C',
         marginBottom: 6,
         marginTop: 12,
-        textAlign:'center',
     },
     input: {
         backgroundColor: '#FFFFFF',

@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     sectionTitle: {
-        fontSize: 18,
+        fontSize: 21,
         fontWeight: '700',
         color: '#1B5E8B',
     },

@@ -118,7 +118,7 @@ export default function PreviousEntryComponent(){
 
                                             {/* ensuring delMood isnt null */}
                                             {delMood ? (
-                                            <View style={{alignItems:"start"}}>
+                                            <View>
                                                 <Text style={{fontSize:17, fontWeight: '500'}}>mood: {delMood.name}</Text>
                                                 <Text style={{color:'#4a4a4a'}}>created at: {new Date(delMood.createdAt).toLocaleString()}</Text>
                                             </View>
@@ -228,9 +228,10 @@ const styles = StyleSheet.create({
     },
 
   subtitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 12,
+    fontSize: 21,
+    color:'#1B5E8B',
+    fontWeight: '700',
+    marginBottom: 5,
   },
   emptyText: {
     fontSize: 14,
