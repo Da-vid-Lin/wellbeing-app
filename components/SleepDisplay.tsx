@@ -201,7 +201,7 @@ export default function SleepDisplay(){
 
         initAndLoadData();
         countSleepGoalsMetInWeek();
-    }, [db, loadSleepLogs, countSleepGoalsMetInWeek]);
+    }, [db, loadSleepLogs, countSleepGoalsMetInWeek, handleSaveHourGoal]);
 
     return(
         <View style={styles.container}>
@@ -230,7 +230,7 @@ export default function SleepDisplay(){
                             {(goalsMetWeek > 0) ? (
                                 <>
                                 <View style={styles.cardAlert}>
-                                    <Text style={styles.cardAlertText}>You've met this goal {goalsMetWeek} times!</Text>
+                                    <Text style={styles.cardAlertText}>You have met this goal {goalsMetWeek} times!</Text>
                                 </View>
                                 </>
                             ):(
