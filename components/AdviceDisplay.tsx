@@ -91,23 +91,27 @@ export default function AdviceDisplay() {
                 ))}
             </ScrollView>
             <ScrollView style={styles.section}>
-                {filtered.map((item, index) => (
-                    <Pressable
-                        key={index}
-                        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-                        onPress={() => Linking.openURL(item.link)}
-                    >
-                        <Text style={styles.name}>{item.name}</Text>
-                        <Text style={styles.description}>{item.description}</Text>
-                        <View style={styles.tagList}>
-                            {item.tags.map((tag) => (
-                                <View key={tag} style={styles.tagPill}>
-                                    <Text style={styles.tagPillText}>{tag}</Text>
-                                </View>
-                            ))}
-                        </View>
-                    </Pressable>
-                ))}
+                {filtered.length === 0 ? (
+                    <Text>No results found</Text>
+                ) : (
+                    filtered.map((item, index) => (
+                        <Pressable
+                            key={index}
+                            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+                            onPress={() => Linking.openURL(item.link)}
+                        >
+                            <Text style={styles.name}>{item.name}</Text>
+                            <Text style={styles.description}>{item.description}</Text>
+                            <View style={styles.tagList}>
+                                {item.tags.map((tag) => (
+                                    <View key={tag} style={styles.tagPill}>
+                                        <Text style={styles.tagPillText}>{tag}</Text>
+                                    </View>
+                                ))}
+                            </View>
+                        </Pressable>
+                    ))
+            )}
             </ScrollView>
         </View>
         </>
