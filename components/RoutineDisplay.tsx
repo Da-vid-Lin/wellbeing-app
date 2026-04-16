@@ -2,7 +2,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { getAllRoutines, markRoutine } from '../services/RoutineService';
 import { getAllSchedules } from '../services/ScheduleService';
 import AddButton from './AddButton';
@@ -52,9 +52,17 @@ export default function RoutineDisplay() {
                 const timeLeft = FIVE_MINUTES_MS - (now - lastResetTime);
                 console.log(`Time until next reset: ${Math.ceil(timeLeft / 1000)}s`);
 
+                function secondsToXmYs(totalSeconds: number): string {
+                    const abs = Math.abs(totalSeconds);
+                    const minutes = Math.floor(abs / 60);
+                    const seconds = abs % 60;
+                    return `${minutes}m ${seconds}s`;
+                }
+
                 if (now - lastResetTime >= FIVE_MINUTES_MS) {
                     await db.runAsync('UPDATE routine SET marked = 0');
                     lastResetTime = now;
+                    Alert.alert(`Time Eclipsed: ${secondsToXmYs(-220 + Math.ceil(timeLeft / 1000))}`, `The following routines: "Brush Teeth", "Take Shower" and "Eat Lunch" have been unmarked as the interval "0d 0h 5m" has passed` );
                 }
 
                 const routines = await getAllRoutines(db) as RoutineRow[];
