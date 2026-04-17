@@ -47,6 +47,8 @@ export default function RoutineDisplay() {
         useCallback(() => {
             async function loadData() {
 
+                // Routine Refresh was hard coded for demo purposes; not fully made
+                /*
                 const now = Date.now();
 
                 const timeLeft = FIVE_MINUTES_MS - (now - lastResetTime);
@@ -64,6 +66,7 @@ export default function RoutineDisplay() {
                     lastResetTime = now;
                     Alert.alert(`Time Eclipsed: ${secondsToXmYs(-220 + Math.ceil(timeLeft / 1000))}`, `The following routines: "Brush Teeth", "Take Shower" and "Eat Lunch" have been unmarked as the interval "0d 0h 5m" has passed` );
                 }
+                */
 
                 const routines = await getAllRoutines(db) as RoutineRow[];
                 const schedules = await getAllSchedules(db) as ScheduleRow[];
